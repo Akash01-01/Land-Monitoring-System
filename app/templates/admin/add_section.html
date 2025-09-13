@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Section{% endblock %}
+
+{% block content %}
+<style>
+  .float-label-group {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .float-label-group input:focus + label,
+  .float-label-group input:not(:placeholder-shown) + label {
+    top: -0.75rem;
+    left: 0.75rem;
+    font-size: 0.85rem;
+    color: #3b82f6 !important;
+    background: #1e293b;
+    padding: 0 0.25rem;
+    z-index: 2;
+    transition: color 0.2s, background 0.2s;
+  }
+  html.dark-theme .float-label-group input:focus + label,
+  body.dark-theme .float-label-group input:focus + label,
+  .dark-theme .float-label-group input:focus + label,
+  html.dark-theme .float-label-group input:not(:placeholder-shown) + label,
+  body.dark-theme .float-label-group input:not(:placeholder-shown) + label,
+  .dark-theme .float-label-group input:not(:placeholder-shown) + label {
+    color: #3b82f6 !important;
+    background: #1e293b;
+  }
+  .float-label-group label {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    color: #222 !important;
+    pointer-events: none;
+    transition: all 0.2s;
+    background: transparent;
+    font-size: 1rem;
+  }
+  html.dark-theme .float-label-group label,
+  body.dark-theme .float-label-group label,
+  .dark-theme .float-label-group label {
+    color: #cbd5e1 !important;
+  }
+  .float-label-group input {
+    padding-top: 1.25rem;
+    padding-bottom: 0.25rem;
+    color: #222 !important;
+    background: transparent !important;
+    box-sizing: border-box;
+    text-align: left;
+    height: 3rem;
+    line-height: normal;
+    -webkit-text-fill-color: #222 !important;
+    caret-color: #222 !important;
+    transition: color 0.2s, background 0.2s;
+  }
+  .float-label-group input:focus {
+    color: #222 !important;
+    -webkit-text-fill-color: #222 !important;
+    background: transparent !important;
+  }
+  html.dark-theme .float-label-group input,
+  body.dark-theme .float-label-group input,
+  .dark-theme .float-label-group input {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    caret-color: #fff !important;
+  }
+  html.dark-theme .float-label-group input:focus,
+  body.dark-theme .float-label-group input:focus,
+  .dark-theme .float-label-group input:focus {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: transparent !important;
+  }
+  select {
+    color: #222 !important;
+    background: transparent !important;
+    border: 1px solid #d1d5db !important;
+  }
+  select:focus {
+    background: transparent !important;
+    color: #222 !important;
+  }
+  select option {
+    background: transparent !important;
+    color: #222 !important;
+    padding: 8px 12px !important;
+    line-height: 1.5 !important;
+    border: none !important;
+  }
+  html.dark-theme select,
+  body.dark-theme select,
+  .dark-theme select {
+    color: #fff !important;
+    background: transparent !important;
+    border-color: #6b7280 !important;
+  }
+  html.dark-theme select:focus,
+  body.dark-theme select:focus,
+  .dark-theme select:focus {
+    background: transparent !important;
+    color: #fff !important;
+  }
+  html.dark-theme select option,
+  body.dark-theme select option,
+  .dark-theme select option {
+    background: transparent !important;
+    color: #fff !important;
+    padding: 8px 12px !important;
+  }
+  .checkbox-container {
+    background: transparent !important;
+    border: 2px solid !important;
+    border-color: #d1d5db !important; /* gray-300 equivalent - light border for light mode (same as input field style) */
+    border-radius: 8px;
+    padding: 16px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  html.dark-theme .checkbox-container,
+  body.dark-theme .checkbox-container,
+  .dark-theme .checkbox-container {
+    border-color: #d1d5db !important; /* gray-300 equivalent - light border for dark mode (unchanged) */
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  html.dark-theme .checkbox-item,
+  body.dark-theme .checkbox-item,
+  .dark-theme .checkbox-item {
+    border-bottom-color: #374151;
+  }
+  .checkbox-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+  .checkbox-item input[type="checkbox"] {
+    margin-right: 12px;
+    width: 18px;
+    height: 18px;
+    accent-color: #3b82f6;
+  }
+  .checkbox-item label {
+    color: #222 !important;
+    font-weight: 500;
+    cursor: pointer;
+    margin: 0;
+    position: static;
+    background: transparent;
+    font-size: 14px;
+  }
+  html.dark-theme .checkbox-item label,
+  body.dark-theme .checkbox-item label,
+  .dark-theme .checkbox-item label {
+    color: #fff !important;
+  }
+  html.dark-theme label,
+  body.dark-theme label,
+  .dark-theme label {
+    color: #cbd5e1 !important;
+  }
+  h2, .heading {
+    color: #222 !important;
+  }
+  html.dark-theme h2,
+  body.dark-theme h2,
+  .dark-theme h2,
+  html.dark-theme .heading,
+  body.dark-theme .heading,
+  .dark-theme .heading {
+    color: #fff !important;
+  }
+  .success-message {
+    color: #16a34a !important;
+    background-color: #dcfce7 !important;
+    border: 1px solid #16a34a !important;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  html.dark-theme .success-message,
+  body.dark-theme .success-message,
+  .dark-theme .success-message {
+    color: #22c55e !important;
+    background-color: #14532d !important;
+    border-color: #22c55e !important;
+  }
+</style>
+
+<!-- Flash Messages at Top -->
+{% if get_flashed_messages() %}
+  {% for msg in get_flashed_messages() %}
+    <div class="success-message">
+      {{ msg }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="flex justify-center">
+  <div class="max-w-xl w-full">
+    <h2 class="text-2xl font-bold mb-6 heading">Add Section</h2>
+
+    <form method="POST" class="space-y-6">
+
+      <div class="float-label-group">
+        <input type="text" name="name" required placeholder=" "
+               class="w-full p-2 bg-transparent border-2 border-gray-800 dark:border-gray-300 rounded shadow-md placeholder:text-transparent focus:border-blue-500 dark:focus:border-blue-400" />
+        <label>Section Name</label>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold mb-3">Select Cameras</label>
+        <div class="checkbox-container">
+          {% for cam in cameras %}
+            <div class="checkbox-item">
+              <input type="checkbox" name="camera_ids" value="{{ cam.id }}" id="camera_{{ cam.id }}">
+              <label for="camera_{{ cam.id }}">{{ cam.name }}</label>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="text-xs text-gray-400 mt-2 italic">Select one or more cameras for this section</p>
+      </div>
+
+      <button type="submit"
+              class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Add Section</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Auto-hide success messages after 2 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const successMessages = document.querySelectorAll('.success-message');
+    successMessages.forEach(function(message) {
+        setTimeout(function() {
+            message.style.opacity = '0';
+            message.style.transition = 'opacity 0.5s ease-out';
+            setTimeout(function() {
+                message.style.display = 'none';
+            }, 500);
+        }, 2000);
+    });
+
+    // Form validation for camera selection
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const checkboxes = document.querySelectorAll('input[name="camera_ids"]:checked');
+        if (checkboxes.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one camera for this section.');
+            return false;
+        }
+    });
+    
+    // Theme switching support for instant border color changes
+    function updateFormBorders() {
+        const inputs = document.querySelectorAll('input[type="text"]');
+        const checkboxContainer = document.querySelector('.checkbox-container');
+        const isDark = document.documentElement.classList.contains('dark') || 
+                      document.body.classList.contains('dark-theme') ||
+                      document.documentElement.classList.contains('dark-theme');
+        
+        inputs.forEach(input => {
+            if (isDark) {
+                input.classList.remove('border-gray-800');
+                input.classList.add('border-gray-300');
+            } else {
+                input.classList.remove('border-gray-300');
+                input.classList.add('border-gray-800');
+            }
+        });
+        
+        // Update checkbox container border
+        if (checkboxContainer) {
+            if (isDark) {
+                checkboxContainer.style.borderColor = '#d1d5db'; // gray-300 - light border for dark mode (unchanged)
+            } else {
+                checkboxContainer.style.borderColor = '#d1d5db'; // gray-300 - light border for light mode (matches input field style)
+            }
+        }
+    }
+    
+    // Update borders on theme change
+    const themeObserver = new MutationObserver(updateFormBorders);
+    themeObserver.observe(document.documentElement, { 
+        attributes: true, 
+        attributeFilter: ['class'] 
+    });
+    themeObserver.observe(document.body, { 
+        attributes: true, 
+        attributeFilter: ['class'] 
+    });
+    
+    // Initial update
+    updateFormBorders();
+});
+</script>
+
+{% endblock %}

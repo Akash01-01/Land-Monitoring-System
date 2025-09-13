@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  /* Fullscreen Modal Styles */
+  .fullscreen-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .fullscreen-content {
+    width: 95%;
+    height: 95%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .fullscreen-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    color: white;
+  }
+  
+  .fullscreen-video {
+    width: 100%;
+    height: calc(100% - 80px);
+    object-fit: contain;
+  }
+  
+  .fullscreen-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid white;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+  
+  .fullscreen-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+  }
+</style>
+
+<div class="container mx-auto px-4 py-8">
+  
+  <!-- Top Bar -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-6">
+    <div class="flex justify-between items-center">
+      <!-- Clock -->
+      <div class="flex items-center space-x-4">
+        <div class="bg-blue-600 dark:bg-blue-600 px-4 py-2 rounded-lg">
+          <i class="fas fa-clock text-white mr-2"></i>
+          <span id="realTimeClock" class="font-mono text-white font-semibold">--:--:--</span>
+        </div>
+      </div>
+      
+      <!-- User Info (Bold, Animated, No Theme Toggle) -->
+      <div class="flex items-center space-x-4">
+        <span class="font-bold text-lg animate-pulse text-gray-900 dark:text-blue-300">Welcome, {{ current_user.username if current_user else 'Admin' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <!-- Users Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 border-l-4 border-blue-500" 
+         onclick="window.location.href='{{ url_for('dashboard.view_users') }}'" title="Click to view users">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-2">Total Users</h3>
+          <p class="text-3xl font-bold text-blue-600" id="userCount">{{ user_count if user_count is defined else 0 }}</p>
+          <p class="text-sm text-gray-700 dark:text-gray-400 mt-1">Active system users</p>
+        </div>
+        <div class="bg-blue-100 dark:bg-blue-900 p-4 rounded-full">
+          <i class="fas fa-users text-blue-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cameras Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 border-l-4 border-purple-500"
+         onclick="window.location.href='{{ url_for('dashboard.view_cameras') }}'" title="Click to view cameras">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-2">Total Cameras</h3>
+          <p class="text-3xl font-bold text-purple-600" id="cameraCount">{{ camera_count if camera_count is defined else 0 }}</p>
+          <p class="text-sm text-gray-700 dark:text-gray-400 mt-1">Connected devices</p>
+        </div>
+        <div class="bg-purple-100 dark:bg-purple-900 p-4 rounded-full">
+          <i class="fas fa-video text-purple-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sections Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 border-l-4 border-green-500"
+         onclick="window.location.href='{{ url_for('dashboard.view_sections') }}'" title="Click to view sections">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-2">Total Sections</h3>
+          <p class="text-3xl font-bold text-green-600" id="sectionCount">{{ section_count if section_count is defined else (sections|length if sections is defined else 0) }}</p>
+          <p class="text-sm text-gray-700 dark:text-gray-400 mt-1">Monitoring areas</p>
+        </div>
+        <div class="bg-green-100 dark:bg-green-900 p-4 rounded-full">
+          <i class="fas fa-th-large text-green-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Submissions Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 border-l-4 border-yellow-500"
+         onclick="window.location.href='{{ url_for('dashboard.contact_submissions') }}'" title="Click to view contact form submissions">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-2">Contact Submissions</h3>
+          <p class="text-3xl font-bold text-yellow-600" id="contactCount">{{ contact_count if contact_count is defined else 0 }}</p>
+          <p class="text-sm text-gray-700 dark:text-gray-400 mt-1">Contact form entries</p>
+        </div>
+        <div class="bg-yellow-100 dark:bg-yellow-900 p-4 rounded-full">
+          <i class="fas fa-envelope text-yellow-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Section -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+    <!-- Title centered at top -->
+    <div class="text-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-200 flex items-center justify-center">
+        <i class="fas fa-video text-blue-500 mr-3"></i>
+        Live Camera Streams
+      </h2>
+    </div>
+    
+    <!-- User Search Implementation - Arranged in a row below title -->
+    <div class="flex flex-col lg:flex-row lg:justify-center lg:items-end mb-6 space-y-4 lg:space-y-0 lg:space-x-4 max-w-4xl mx-auto">
+      <!-- User Selection Dropdown -->
+      <div class="flex flex-col w-full lg:w-auto lg:min-w-[250px]">
+        <label class="text-sm font-medium text-gray-900 dark:text-gray-400 mb-1">Select User</label>
+        <select id="userSelect" class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-900 dark:text-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full">
+          <option value="">-- Choose a user --</option>
+        </select>
+      </div>
+      
+      <!-- Search Input Alternative -->
+      <div class="flex flex-col w-full lg:w-auto lg:min-w-[250px]">
+        <label class="text-sm font-medium text-gray-900 dark:text-gray-400 mb-1">Or Search User</label>
+        <div class="relative">
+          <input id="userSearchInput" type="text" placeholder="Type username..." class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-gray-900 dark:text-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full pr-10" autocomplete="off">
+          <div id="searchResults" class="absolute top-full left-0 right-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg mt-1 max-h-40 overflow-y-auto z-30 hidden"></div>
+        </div>
+      </div>
+      
+      <!-- Action Button -->
+      <div class="flex items-end">
+        <button id="loadUserCameras" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors flex items-center whitespace-nowrap" title="Load User Cameras">
+          <i class="fas fa-video mr-2"></i>Load Cameras
+        </button>
+      </div>
+    </div>
+
+    <!-- Camera Grid -->
+    <div id="cameraGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Initial Message -->
+      <div class="col-span-2 text-center py-12">
+        <div class="bg-white dark:bg-gray-700 rounded-lg p-8 border border-gray-200 dark:border-gray-600 shadow-sm">
+          <i class="fas fa-search text-gray-600 dark:text-gray-400 text-6xl mb-4"></i>
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-300 mb-2">Select a User</h3>
+          <p class="text-gray-700 dark:text-gray-400">Choose a user from the search bar above to view their assigned cameras (maximum 2).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Clock functionality
+function updateClock() {
+  const clockElement = document.getElementById('realTimeClock');
+  if (clockElement) {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    clockElement.textContent = timeString;
+  }
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// User search functionality
+document.addEventListener('DOMContentLoaded', function() {
+  // Get elements
+  const userSelect = document.getElementById('userSelect');
+  const userSearchInput = document.getElementById('userSearchInput');
+  const searchResults = document.getElementById('searchResults');
+  const loadCamerasBtn = document.getElementById('loadUserCameras');
+  const cameraGrid = document.getElementById('cameraGrid');
+  
+  if (!userSelect || !userSearchInput || !loadCamerasBtn || !cameraGrid) {
+    return;
+  }
+  
+  let allUsers = [];
+  let selectedUserId = null;
+
+  // Load all users on page load
+  function loadAllUsers() {
+    fetch('/dashboard/get_all_users', {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        allUsers = data.users || [];
+        
+        // Populate dropdown
+        userSelect.innerHTML = '<option value="">-- Choose a user --</option>';
+        allUsers.forEach(user => {
+          const option = document.createElement('option');
+          option.value = user.id;
+          option.textContent = `${user.username} (${user.sections_count} sections)`;
+          userSelect.appendChild(option);
+        });
+      })
+      .catch(error => {
+        userSelect.innerHTML = '<option value="">Error loading users</option>';
+      });
+  }
+
+  // Handle dropdown selection
+  userSelect.addEventListener('change', function() {
+    selectedUserId = this.value;
+    if (selectedUserId) {
+      const selectedUser = allUsers.find(u => u.id == selectedUserId);
+      if (selectedUser) {
+        userSearchInput.value = selectedUser.username;
+      }
+    } else {
+      userSearchInput.value = '';
+    }
+    searchResults.classList.add('hidden');
+  });
+
+  // Handle search input
+  userSearchInput.addEventListener('input', function() {
+    const query = this.value.toLowerCase().trim();
+    
+    if (!query) {
+      searchResults.classList.add('hidden');
+      return;
+    }
+    
+    // Filter users by query
+    const filteredUsers = allUsers.filter(user => 
+      user.username.toLowerCase().startsWith(query)
+    );
+    
+    if (filteredUsers.length > 0) {
+      searchResults.innerHTML = filteredUsers.map(user => 
+        `<div class="px-3 py-2 hover:bg-blue-100 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-200 dark:border-gray-600 last:border-b-0" data-user-id="${user.id}">
+          <div class="font-medium text-gray-800 dark:text-white">${user.username}</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">${user.email} • ${user.sections_count} sections</div>
+        </div>`
+      ).join('');
+      searchResults.classList.remove('hidden');
+    } else {
+      searchResults.innerHTML = '<div class="px-3 py-2 text-gray-500 text-center">No users found</div>';
+      searchResults.classList.remove('hidden');
+    }
+  });
+
+  // Handle search result click
+  searchResults.addEventListener('click', function(e) {
+    const userItem = e.target.closest('[data-user-id]');
+    if (userItem) {
+      selectedUserId = userItem.getAttribute('data-user-id');
+      const selectedUser = allUsers.find(u => u.id == selectedUserId);
+      
+      if (selectedUser) {
+        userSearchInput.value = selectedUser.username;
+        userSelect.value = selectedUserId;
+      }
+      
+      searchResults.classList.add('hidden');
+    }
+  });
+
+  // Close search results when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!searchResults.contains(e.target) && e.target !== userSearchInput) {
+      searchResults.classList.add('hidden');
+    }
+  });
+
+  // Load cameras for selected user
+  loadCamerasBtn.addEventListener('click', function() {
+    if (!selectedUserId) {
+      alert('Please select a user first');
+      return;
+    }
+    
+    const selectedUser = allUsers.find(u => u.id == selectedUserId);
+    
+    // Show loading
+    cameraGrid.innerHTML = `
+      <div class="col-span-2 text-center py-12">
+        <div class="bg-white dark:bg-gray-700 rounded-lg p-8 border border-gray-200 dark:border-gray-600 shadow-sm">
+          <i class="fas fa-spinner fa-spin text-blue-500 text-3xl mb-4"></i>
+          <p class="text-gray-900 dark:text-gray-400">Loading cameras for ${selectedUser.username}...</p>
+        </div>
+      </div>
+    `;
+    
+    console.log('Loading cameras for user ID:', selectedUserId);
+    fetch(`/dashboard/get_user_cameras/${selectedUserId}`, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+      .then(response => {
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data.cameras && data.cameras.length > 0) {
+          displayCameras(data.cameras.slice(0, 2), data.user); // Show max 2 cameras
+        } else {
+          cameraGrid.innerHTML = `
+            <div class="col-span-2 text-center py-12">
+              <div class="bg-white dark:bg-gray-700 rounded-lg p-8 border border-gray-200 dark:border-gray-600 shadow-sm">
+                <i class="fas fa-video-slash text-gray-600 dark:text-gray-400 text-4xl mb-4"></i>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-2">No Cameras Found</h3>
+                <p class="text-gray-700 dark:text-gray-400">User "${data.user.username}" has no assigned cameras.</p>
+              </div>
+            </div>
+          `;
+        }
+      })
+      .catch(error => {
+        console.error('Error loading cameras:', error);
+        cameraGrid.innerHTML = `
+          <div class="col-span-2 text-center py-12">
+            <div class="bg-white dark:bg-red-900 rounded-lg p-8 border border-red-200 dark:border-red-600 shadow-sm">
+              <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-4xl mb-4"></i>
+              <h3 class="text-lg font-semibold text-red-800 dark:text-red-300 mb-2">Error Loading Cameras</h3>
+              <p class="text-red-700 dark:text-red-400">Failed to load cameras: ${error.message}</p>
+            </div>
+          </div>
+        `;
+      });
+  });
+
+  // Display cameras function
+  function displayCameras(cameras, user) {
+    if (!cameras || cameras.length === 0) {
+      cameraGrid.innerHTML = `
+        <div class="col-span-2 text-center py-12">
+          <div class="bg-white dark:bg-gray-700 rounded-lg p-8 border border-gray-200 dark:border-gray-600 shadow-sm">
+            <i class="fas fa-video-slash text-gray-600 dark:text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-2">No Cameras Available</h3>
+            <p class="text-gray-700 dark:text-gray-400">No cameras are assigned to this user.</p>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const html = cameras.map(camera => {
+      // Determine the correct video/image source based on camera URL (same logic as live streams)
+      const url = camera.rtsp_url ? camera.rtsp_url.toLowerCase() : '';
+      let mediaElement = '';
+      
+      if (url.endsWith('.mp4') || url.endsWith('.webm') || url.endsWith('.ogg') || url.endsWith('.m3u8')) {
+        // Video file streams - use video element
+        mediaElement = `
+          <div class="relative group">
+            <video class="w-full h-full object-cover rounded-t-lg" 
+                   controls 
+                   autoplay 
+                   muted 
+                   loop 
+                   playsinline
+                   src="${camera.rtsp_url}"
+                   style="max-height:320px"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            </video>
+            <button onclick="openFullscreen('${camera.rtsp_url}', '${camera.name}', '${camera.section_name}', 'video')" 
+                    class="absolute top-2 left-2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200" 
+                    title="Fullscreen">
+              <i class="fas fa-expand text-sm"></i>
+            </button>
+          </div>`;
+      } else if (url.startsWith('http') && (url.includes('/video') || url.includes('/mjpeg') || url.includes(':8080'))) {
+        // MJPEG stream (like IP Webcam) - use img element
+        mediaElement = `
+          <div class="relative group">
+            <img class="w-full h-full object-cover rounded-t-lg" 
+                 src="${camera.rtsp_url}" 
+                 style="max-height:320px"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <button onclick="openFullscreen('${camera.rtsp_url}', '${camera.name}', '${camera.section_name}', 'image')" 
+                    class="absolute top-2 left-2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200" 
+                    title="Fullscreen">
+              <i class="fas fa-expand text-sm"></i>
+            </button>
+          </div>`;
+      } else if (url.startsWith('http')) {
+        // Other HTTP streams - try video first, fallback to image
+        mediaElement = `
+          <div class="relative group">
+            <video class="w-full h-full object-cover rounded-t-lg" 
+                   controls 
+                   autoplay 
+                   muted 
+                   loop 
+                   playsinline
+                   src="${camera.rtsp_url}"
+                   style="max-height:320px"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            </video>
+            <img class="w-full h-full object-cover rounded-t-lg" 
+                 src="${camera.rtsp_url}" 
+                 style="max-height:320px; display:none;"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <button onclick="openFullscreen('${camera.rtsp_url}', '${camera.name}', '${camera.section_name}', 'video')" 
+                    class="absolute top-2 left-2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200" 
+                    title="Fullscreen">
+              <i class="fas fa-expand text-sm"></i>
+            </button>
+          </div>`;
+      } else {
+        // RTSP stream - use the stream endpoint
+        mediaElement = `
+          <div class="relative group">
+            <img class="w-full h-full object-cover rounded-t-lg" 
+                 src="/stream/${camera.id}" 
+                 style="max-height:320px"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <button onclick="openFullscreen('/stream/${camera.id}', '${camera.name}', '${camera.section_name}', 'image')" 
+                    class="absolute top-2 left-2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200" 
+                    title="Fullscreen">
+              <i class="fas fa-expand text-sm"></i>
+            </button>
+          </div>`;
+      }
+      
+      return `
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300 border border-gray-200 dark:border-gray-600">
+          <div class="relative aspect-video bg-white dark:bg-gray-900">
+            ${mediaElement}
+            <div class="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-800 hidden">
+              <div class="text-center text-gray-800 dark:text-white">
+                <i class="fas fa-video-slash text-4xl mb-2 opacity-50"></i>
+                <p class="text-sm opacity-75">Camera feed unavailable</p>
+              </div>
+            </div>
+            <div class="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+              <i class="fas fa-circle text-xs mr-1 animate-pulse"></i>LIVE
+            </div>
+            <div class="absolute bottom-2 left-2 bg-black bg-opacity-75 text-white px-3 py-1 rounded-full text-sm font-medium">
+              ${camera.name}
+            </div>
+          </div>
+          <div class="p-4 bg-white dark:bg-gray-800">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${camera.name}</h3>
+                <p class="text-sm text-gray-700 dark:text-gray-400">Section: ${camera.section_name}</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">Status: Active</p>
+              </div>
+              <div class="text-green-500">
+                <i class="fas fa-circle text-sm animate-pulse"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    cameraGrid.innerHTML = html;
+  }
+
+  // Load all users when the page loads
+  loadAllUsers();
+});
+
+// Fullscreen functionality
+function openFullscreen(src, cameraName, sectionName, type) {
+  // Create fullscreen modal
+  const modal = document.createElement('div');
+  modal.className = 'fullscreen-modal';
+  modal.id = 'fullscreenModal';
+  
+  let mediaElement = '';
+  if (type === 'video') {
+    mediaElement = `<video src="${src}" controls autoplay muted class="fullscreen-video"></video>`;
+  } else {
+    mediaElement = `<img src="${src}" class="fullscreen-video" alt="Camera Stream" />`;
+  }
+  
+  modal.innerHTML = `
+    <div class="fullscreen-content">
+      <div class="fullscreen-header">
+        <div>
+          <h2 class="text-2xl font-bold">${sectionName}</h2>
+          <p class="text-lg opacity-80">${cameraName}</p>
+        </div>
+        <button onclick="closeFullscreen()" class="fullscreen-close">
+          <i class="fas fa-times mr-2"></i>Close
+        </button>
+      </div>
+      ${mediaElement}
+    </div>
+  `;
+  
+  document.body.appendChild(modal);
+  
+  // Prevent body scroll
+  document.body.style.overflow = 'hidden';
+  
+  // Close on Escape key
+  document.addEventListener('keydown', handleEscapeKey);
+}
+
+function closeFullscreen() {
+  const modal = document.getElementById('fullscreenModal');
+  if (modal) {
+    modal.remove();
+  }
+  
+  // Restore body scroll
+  document.body.style.overflow = 'auto';
+  
+  // Remove escape key listener
+  document.removeEventListener('keydown', handleEscapeKey);
+}
+
+function handleEscapeKey(event) {
+  if (event.key === 'Escape') {
+    closeFullscreen();
+  }
+}
+</script>
+
+{% endblock %}

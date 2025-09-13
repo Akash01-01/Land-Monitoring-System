@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Edit Camera{% endblock %}
+
+{% block content %}
+<style>
+  .float-label-group {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .float-label-group input:focus + label,
+  .float-label-group input:not(:placeholder-shown) + label {
+    top: -0.75rem;
+    left: 0.75rem;
+    font-size: 0.85rem;
+    color: #3b82f6 !important;
+    background: #1e293b;
+    padding: 0 0.25rem;
+    z-index: 2;
+    transition: color 0.2s, background 0.2s;
+  }
+  html.dark-theme .float-label-group input:focus + label,
+  body.dark-theme .float-label-group input:focus + label,
+  .dark-theme .float-label-group input:focus + label,
+  html.dark-theme .float-label-group input:not(:placeholder-shown) + label,
+  body.dark-theme .float-label-group input:not(:placeholder-shown) + label,
+  .dark-theme .float-label-group input:not(:placeholder-shown) + label {
+    color: #3b82f6 !important;
+    background: #1e293b;
+  }
+  .float-label-group label {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    color: #222 !important;
+    pointer-events: none;
+    transition: all 0.2s;
+    background: transparent;
+    font-size: 1rem;
+  }
+  html.dark-theme .float-label-group label,
+  body.dark-theme .float-label-group label,
+  .dark-theme .float-label-group label {
+    color: #cbd5e1 !important;
+  }
+  .float-label-group input {
+    padding-top: 1.25rem;
+    padding-bottom: 0.25rem;
+    color: #222 !important;
+    background: transparent !important;
+    box-sizing: border-box;
+    text-align: left;
+    height: 3rem;
+    line-height: normal;
+    -webkit-text-fill-color: #222 !important;
+    caret-color: #222 !important;
+    transition: color 0.2s, background 0.2s;
+  }
+  .float-label-group input:focus {
+    color: #222 !important;
+    -webkit-text-fill-color: #222 !important;
+    background: transparent !important;
+  }
+  html.dark-theme .float-label-group input,
+  body.dark-theme .float-label-group input,
+  .dark-theme .float-label-group input {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    caret-color: #fff !important;
+  }
+  html.dark-theme .float-label-group input:focus,
+  body.dark-theme .float-label-group input:focus,
+  .dark-theme .float-label-group input:focus {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: transparent !important;
+  }
+  h2, .heading {
+    color: #222 !important;
+  }
+  html.dark-theme h2,
+  body.dark-theme h2,
+  .dark-theme h2,
+  html.dark-theme .heading,
+  body.dark-theme .heading,
+  .dark-theme .heading {
+    color: #fff !important;
+  }
+  .success-message {
+    color: #16a34a !important;
+    background-color: #dcfce7 !important;
+    border: 1px solid #16a34a !important;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  html.dark-theme .success-message,
+  body.dark-theme .success-message,
+  .dark-theme .success-message {
+    color: #22c55e !important;
+    background-color: #14532d !important;
+    border-color: #22c55e !important;
+  }
+</style>
+
+<!-- Flash Messages at Top -->
+{% if get_flashed_messages() %}
+  {% for msg in get_flashed_messages() %}
+    <div class="success-message">
+      {{ msg }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="flex justify-center">
+  <div class="max-w-xl w-full">
+    <h2 class="text-2xl font-bold mb-6 heading">Edit Camera</h2>
+
+    <form method="POST" class="space-y-4">
+      <div class="float-label-group">
+        <input type="text" name="name" value="{{ camera.name }}" required placeholder=" "
+               class="mt-1 block w-full bg-transparent border-2 border-gray-800 dark:border-gray-300 rounded-md shadow-sm p-2 placeholder:text-transparent focus:border-blue-500 dark:focus:border-blue-400" />
+        <label>Camera Name</label>
+      </div>
+
+      <div class="float-label-group">
+        <input type="url" name="rtsp_url" value="{{ camera.rtsp_url }}" required placeholder=" "
+               class="mt-1 block w-full bg-transparent border-2 border-gray-800 dark:border-gray-300 rounded-md shadow-sm p-2 placeholder:text-transparent focus:border-blue-500 dark:focus:border-blue-400" />
+        <label>Stream URL (RTSP, HTTP, Video File, or YouTube)</label>
+      </div>
+
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Update</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Auto-hide success messages after 2 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const successMessages = document.querySelectorAll('.success-message');
+    successMessages.forEach(function(message) {
+        setTimeout(function() {
+            message.style.opacity = '0';
+            message.style.transition = 'opacity 0.5s ease-out';
+            setTimeout(function() {
+                message.style.display = 'none';
+            }, 500);
+        }, 2000);
+    });
+});
+</script>
+
+{% endblock %}

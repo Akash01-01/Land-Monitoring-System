@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Send Notification{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-8 border border-gray-200 dark:border-gray-700">
+            <div class="flex items-center mb-8">
+                <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-full mr-4">
+                    <i class="fas fa-paper-plane text-blue-600 dark:text-blue-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Send Notification</h2>
+                    <p class="text-gray-600 dark:text-gray-400 mt-1">Send messages to specific users or groups</p>
+                </div>
+            </div>
+            
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-6 p-4 rounded-lg border {% if category == 'error' %}bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-700{% else %}bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-700{% endif %}">
+                            <div class="flex items-center">
+                                <i class="fas {% if category == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %} mr-2"></i>
+                                {{ message }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" class="space-y-8">
+                <!-- Recipient Selection -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Recipient Type -->
+                    <div>
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                            <i class="fas fa-users mr-2 text-blue-500"></i>Send To:
+                        </label>
+                        <div class="space-y-3">
+                            <label class="flex items-center p-4 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                <input type="radio" name="recipient_type" value="all" class="mr-3 text-blue-600 dark:text-blue-400" checked>
+                                <div>
+                                    <span class="font-medium text-gray-800 dark:text-white">All Users</span>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Send to everyone ({{ users|rejectattr('is_admin')|list|length }} users)</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                <input type="radio" name="recipient_type" value="specific" class="mr-3 text-blue-600 dark:text-blue-400">
+                                <div>
+                                    <span class="font-medium text-gray-800 dark:text-white">Specific Users</span>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Choose individual users</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Specific Users Selection -->
+                    <div id="specificUsersSection" class="hidden">
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                            <i class="fas fa-user-check mr-2 text-green-500"></i>Select Users:
+                        </label>
+                        <div class="max-h-64 overflow-y-auto border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 p-4">
+                            {% for user in users %}
+                                {% if not user.is_admin %}
+                                <label class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded cursor-pointer">
+                                    <input type="checkbox" name="specific_users" value="{{ user.id }}" class="mr-3 text-blue-600 dark:text-blue-400">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-user text-green-500 mr-2"></i>
+                                        <div>
+                                            <span class="font-medium text-gray-800 dark:text-white">{{ user.username }}</span>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">{{ user.email }}</p>
+                                        </div>
+                                    </div>
+                                </label>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notification Type -->
+                <div>
+                    <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                        <i class="fas fa-tag mr-2 text-purple-500"></i>Notification Type:
+                    </label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <label class="flex flex-col items-center p-4 border-2 border-blue-200 dark:border-blue-700 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer transition-colors">
+                            <input type="radio" name="notification_type" value="info" class="mb-2" checked>
+                            <i class="fas fa-info-circle text-blue-500 text-2xl mb-2"></i>
+                            <span class="font-medium text-gray-800 dark:text-white">Information</span>
+                        </label>
+                        <label class="flex flex-col items-center p-4 border-2 border-yellow-200 dark:border-yellow-700 rounded-lg hover:bg-yellow-50 dark:hover:bg-yellow-900/20 cursor-pointer transition-colors">
+                            <input type="radio" name="notification_type" value="warning" class="mb-2">
+                            <i class="fas fa-exclamation-triangle text-yellow-500 text-2xl mb-2"></i>
+                            <span class="font-medium text-gray-800 dark:text-white">Warning</span>
+                        </label>
+                        <label class="flex flex-col items-center p-4 border-2 border-red-200 dark:border-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-colors">
+                            <input type="radio" name="notification_type" value="alert" class="mb-2">
+                            <i class="fas fa-exclamation-circle text-red-500 text-2xl mb-2"></i>
+                            <span class="font-medium text-gray-800 dark:text-white">Alert</span>
+                        </label>
+                        <label class="flex flex-col items-center p-4 border-2 border-green-200 dark:border-green-700 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 cursor-pointer transition-colors">
+                            <input type="radio" name="notification_type" value="success" class="mb-2">
+                            <i class="fas fa-check-circle text-green-500 text-2xl mb-2"></i>
+                            <span class="font-medium text-gray-800 dark:text-white">Success</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Message -->
+                <div>
+                    <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                        <i class="fas fa-edit mr-2 text-indigo-500"></i>Message: <span class="text-red-500">*</span>
+                    </label>
+                    <textarea name="message" rows="6" required
+                              placeholder="Enter your notification message here..."
+                              class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 resize-vertical text-lg"></textarea>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                        <i class="fas fa-lightbulb mr-1"></i>
+                        Write a clear and concise message for your recipients.
+                    </p>
+                </div>
+                
+                <!-- Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-6">
+                    <button type="submit" 
+                            class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <i class="fas fa-paper-plane mr-2"></i>Send Notification
+                    </button>
+                    <a href="{{ url_for('dashboard.admin_dashboard') }}" 
+                       class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 text-center shadow-lg hover:shadow-xl">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const recipientRadios = document.querySelectorAll('input[name="recipient_type"]');
+    const specificSection = document.getElementById('specificUsersSection');
+
+    // Handle recipient type changes
+    recipientRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'specific') {
+                specificSection.classList.remove('hidden');
+            } else {
+                specificSection.classList.add('hidden');
+                // Uncheck all specific users when switching away from specific
+                document.querySelectorAll('input[name="specific_users"]').forEach(cb => cb.checked = false);
+            }
+        });
+    });
+
+    // Form validation
+    function validateForm() {
+        const recipientType = document.querySelector('input[name="recipient_type"]:checked').value;
+        
+        if (recipientType === 'specific') {
+            const checkedUsers = document.querySelectorAll('input[name="specific_users"]:checked');
+            if (checkedUsers.length === 0) {
+                alert('Please select at least one user to send the notification to.');
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    // Add form validation to submit
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+{% endblock %}

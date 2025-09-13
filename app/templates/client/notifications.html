@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notifications{% endblock %}
+
+{% block content %}
+<style>
+  /* Responsive text colors for notification cards in both themes */
+  .notif-card-title,
+  .notif-card-title *,
+  .notif-card-value,
+  .notif-card-desc {
+    color: #374151 !important; /* Gray-700 for light theme */
+  }
+  
+  .dark .notif-card-title,
+  .dark .notif-card-title *,
+  .dark .notif-card-value,
+  .dark .notif-card-desc {
+    color: #f3f4f6 !important; /* Gray-100 for dark theme */
+  }
+</style>
+
+<div class="container mx-auto px-4 py-8">
+  <!-- Top Bar -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-6">
+    <div class="flex justify-between items-center">
+      <h2 class="notif-card-title text-2xl font-bold flex items-center">
+        <i class="fas fa-bell text-blue-500 mr-3"></i>
+        My Notifications
+      </h2>
+      
+      <div class="flex space-x-2">
+        {% if notifications %}
+        <button id="clearAllNotifications" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+          <i class="fas fa-trash-alt mr-2"></i>Clear All
+        </button>
+        {% endif %}
+        <a href="{{ url_for('dashboard.client_dashboard') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+          <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications List -->
+  <div class="space-y-4">
+    {% if notifications %}
+      {% for notification in notifications %}
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border-l-4 
+        {% if notification.notification_type == 'info' %}border-blue-500{% elif notification.notification_type == 'warning' %}border-yellow-500{% elif notification.notification_type == 'success' %}border-green-500{% elif notification.notification_type == 'urgent' %}border-red-500{% else %}border-gray-500{% endif %}">
+        <div class="flex items-start justify-between">
+          <div class="flex items-start space-x-3">
+            <div class="p-2 rounded-full
+              {% if notification.notification_type == 'info' %}bg-blue-100 dark:bg-blue-900{% elif notification.notification_type == 'warning' %}bg-yellow-100 dark:bg-yellow-900{% elif notification.notification_type == 'success' %}bg-green-100 dark:bg-green-900{% elif notification.notification_type == 'urgent' %}bg-red-100 dark:bg-red-900{% else %}bg-gray-100 dark:bg-gray-900{% endif %}">
+              <i class="
+                {% if notification.notification_type == 'info' %}fas fa-info-circle text-blue-600{% elif notification.notification_type == 'warning' %}fas fa-exclamation-triangle text-yellow-600{% elif notification.notification_type == 'success' %}fas fa-check-circle text-green-600{% elif notification.notification_type == 'urgent' %}fas fa-exclamation-circle text-red-600{% else %}fas fa-bell text-gray-600{% endif %} text-lg"></i>
+            </div>
+            <div>
+              <h3 class="notif-card-title text-lg font-semibold mb-1">
+                {% if notification.notification_type == 'info' %}Information{% elif notification.notification_type == 'warning' %}Warning{% elif notification.notification_type == 'success' %}Success{% elif notification.notification_type == 'urgent' %}Urgent{% else %}Notification{% endif %}
+              </h3>
+              <p class="notif-card-desc mb-2">{{ notification.message }}</p>
+              <p class="notif-card-desc text-sm">
+                <i class="fas fa-clock mr-1"></i>
+                <span class="notif-time" data-utc="{{ notification.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">
+                  {{ notification.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                </span>
+              </p>
+            </div>
+          </div>
+          {% if not notification.is_read %}
+          <span class="
+            {% if notification.notification_type == 'info' %}bg-blue-100 dark:bg-blue-900 text-blue-600{% elif notification.notification_type == 'warning' %}bg-yellow-100 dark:bg-yellow-900 text-yellow-600{% elif notification.notification_type == 'success' %}bg-green-100 dark:bg-green-900 text-green-600{% elif notification.notification_type == 'urgent' %}bg-red-100 dark:bg-red-900 text-red-600{% else %}bg-gray-100 dark:bg-gray-900 text-gray-600{% endif %} text-xs px-2 py-1 rounded-full">New</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <!-- No notifications message -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
+        <div class="mb-4">
+          <i class="fas fa-bell-slash text-gray-400 text-4xl"></i>
+        </div>
+        <h3 class="notif-card-title text-lg font-semibold mb-2">No Notifications</h3>
+        <p class="notif-card-desc">You don't have any notifications at the moment.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+// Convert all notification UTC times to local time on page load
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.notif-time').forEach(function(el) {
+    const utc = el.getAttribute('data-utc');
+    if (utc) {
+      const date = new Date(utc);
+      // Format: Month Day, Year at HH:MM AM/PM
+      const options = { year: 'numeric', month: 'long', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true };
+      const localStr = date.toLocaleString(undefined, options).replace(',', '').replace('at', 'at');
+      el.textContent = localStr.replace(/,/, ' at');
+    }
+  });
+
+  // Clear all notifications
+  const clearAllBtn = document.getElementById('clearAllNotifications');
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', function() {
+      if (confirm('Are you sure you want to clear ALL notifications? This action cannot be undone.')) {
+        fetch('{{ url_for("dashboard.clear_all_notifications") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Show success message and reload
+            showToast(data.message, 'success');
+            setTimeout(() => {
+              location.reload();
+            }, 1500);
+          } else {
+            showToast('Error clearing notifications: ' + data.error, 'error');
+          }
+        })
+        .catch(error => {
+          showToast('Error: ' + error.message, 'error');
+        });
+      }
+    });
+  }
+});
+
+// Simple toast notification function
+function showToast(message, type) {
+  const toast = document.createElement('div');
+  toast.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Motion Alerts{% endblock %}
+
+{% block content %}
+<style>
+  /* Responsive text colors for notification cards in both themes */
+  .notif-card-title,
+  .notif-card-title *,
+  .notif-card-value,
+  .notif-card-desc {
+    color: #374151 !important; /* Gray-700 for light theme */
+  }
+  
+  .dark .notif-card-title,
+  .dark .notif-card-title *,
+  .dark .notif-card-value,
+  .dark .notif-card-desc {
+    color: #f3f4f6 !important; /* Gray-100 for dark theme */
+  }
+  
+  .motion-alert {
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+</style>
+
+<div class="container mx-auto px-4 py-8">
+  <!-- Top Bar -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-6">
+    <div class="flex justify-between items-center">
+      <h2 class="notif-card-title text-2xl font-bold flex items-center">
+        <i class="fas fa-running text-red-500 mr-3"></i>
+        Motion Alerts
+      </h2>
+      
+      <div class="flex space-x-2">
+        {% if motion_notifications %}
+        <button id="clearMotionNotifications" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+          <i class="fas fa-trash mr-2"></i>Clear Motion Alerts
+        </button>
+        <button id="markAllRead" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+          <i class="fas fa-check mr-2"></i>Mark All Read
+        </button>
+        {% endif %}
+        <a href="{{ url_for('dashboard.client_dashboard') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+          <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motion Notifications List -->
+  <div class="space-y-4">
+    {% if motion_notifications %}
+      {% for notification in motion_notifications %}
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border-l-4 border-red-500 {% if not notification.is_read %}motion-alert{% endif %}">
+        <div class="flex items-start justify-between">
+          <div class="flex items-start space-x-3">
+            <div class="p-2 rounded-full bg-red-100 dark:bg-red-900">
+              <i class="fas fa-exclamation-triangle text-red-600 text-lg"></i>
+            </div>
+            <div>
+              <h3 class="notif-card-title text-lg font-semibold mb-1 flex items-center">
+                <i class="fas fa-running text-red-500 mr-2"></i>
+                {{ notification.title }}
+              </h3>
+              <p class="notif-card-desc mb-2">{{ notification.message }}</p>
+              <p class="notif-card-desc text-sm">
+                <i class="fas fa-clock mr-1"></i>
+                <span class="notif-time" data-utc="{{ notification.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">
+                  {{ notification.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                </span>
+              </p>
+            </div>
+          </div>
+          {% if not notification.is_read %}
+          <span class="bg-red-100 dark:bg-red-900 text-red-600 text-xs px-2 py-1 rounded-full animate-pulse">
+            <i class="fas fa-exclamation-circle mr-1"></i>New
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <!-- No motion alerts message -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
+        <div class="mb-4">
+          <i class="fas fa-shield-alt text-green-400 text-4xl"></i>
+        </div>
+        <h3 class="notif-card-title text-lg font-semibold mb-2">All Clear</h3>
+        <p class="notif-card-desc">No motion detected recently. Your cameras are monitoring securely.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+// Convert all notification UTC times to local time on page load
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.notif-time').forEach(function(el) {
+    const utc = el.getAttribute('data-utc');
+    if (utc) {
+      const date = new Date(utc);
+      // Format: Month Day, Year at HH:MM AM/PM
+      const options = { year: 'numeric', month: 'long', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true };
+      const localStr = date.toLocaleString(undefined, options).replace(',', '').replace('at', 'at');
+      el.textContent = localStr.replace(/,/, ' at');
+    }
+  });
+  
+  // Mark all motion notifications as read
+  const markAllReadBtn = document.getElementById('markAllRead');
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener('click', function() {
+      fetch('{{ url_for("dashboard.mark_motion_read") }}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Remove "New" badges and animations
+          document.querySelectorAll('.motion-alert').forEach(el => {
+            el.classList.remove('motion-alert');
+          });
+          document.querySelectorAll('.animate-pulse').forEach(el => {
+            el.style.display = 'none';
+          });
+          markAllReadBtn.style.display = 'none';
+          
+          // Show success message
+          showToast('All motion alerts marked as read!', 'success');
+        } else {
+          showToast('Error marking alerts as read: ' + data.error, 'error');
+        }
+      })
+      .catch(error => {
+        showToast('Error: ' + error.message, 'error');
+      });
+    });
+  }
+
+  // Clear all motion notifications
+  const clearMotionBtn = document.getElementById('clearMotionNotifications');
+  if (clearMotionBtn) {
+    clearMotionBtn.addEventListener('click', function() {
+      if (confirm('Are you sure you want to clear all motion notifications? This action cannot be undone.')) {
+        fetch('{{ url_for("dashboard.clear_motion_notifications") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Reload the page to show empty state
+            showToast(data.message, 'success');
+            setTimeout(() => {
+              location.reload();
+            }, 1500);
+          } else {
+            showToast('Error clearing notifications: ' + data.error, 'error');
+          }
+        })
+        .catch(error => {
+          showToast('Error: ' + error.message, 'error');
+        });
+      }
+    });
+  }
+});
+
+// Simple toast notification function
+function showToast(message, type) {
+  const toast = document.createElement('div');
+  toast.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+</script>
+{% endblock %}

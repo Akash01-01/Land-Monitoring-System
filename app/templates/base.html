@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Remote Surveillance Hub{% endblock %}</title>
+
+  <!-- Tailwind CSS + Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Force blue utility text classes to dark gray in light theme */
+    body:not(.dark-theme) .text-blue-400,
+    body:not(.dark-theme) .text-blu  <!-- My Statistics Modal -->
+  <div id="statsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-lg w-full mx-4">         <div class="bg-blue-50 p-4 rounded-lg">
+              <div class="flex items-center mb-2">
+                <i class="fas fa-building text-blue-500 mr-2"></i>
+                <span class="font-semibold text-gray-900">Assigned Sections</span>
+              </div>
+              <p class="text-2xl font-bold text-blue-600">{{ current_user.sections|length }}</p>
+              <p class="text-sm text-gray-700">Monitoring areas under your supervision</p>
+            </div>
+            
+            <div class="bg-green-50 p-4 rounded-lg">
+              <div class="flex items-center mb-2">
+                <i class="fas fa-video text-green-500 mr-2"></i>
+                <span class="font-semibold text-gray-900">Available Cameras</span>
+              </div>dy:not(.dark-theme) .text-blue-500,
+    body:not(.dark-theme) .text-blue-200,
+    body:not(.dark-theme) .text-blue-300 {
+      color: #23272f !important;
+    }
+    body:not(.dark-theme) .dashboard-title,
+    body:not(.dark-theme) .dashboard-title-accent,
+    body:not(.dark-theme) .dashboard-subtitle {
+      color: #23272f !important;
+    }
+    body:not(.dark-theme) .dashboard-users .dashboard-icon,
+    body:not(.dark-theme) .dashboard-cameras .dashboard-icon,
+    body:not(.dark-theme) .dashboard-sections .dashboard-icon {
+      color: #23272f !important;
+    }
+
+    /* Force Tailwind background classes to work properly */
+    .bg-white {
+      background-color: white !important;
+    }
+    .dark .dark\:bg-gray-800 {
+      background-color: #1f2937 !important;
+    }
+    .dark .dark\:bg-gray-700 {
+      background-color: #374151 !important;
+    }
+    /* Ensure text colors work in light mode */
+    body:not(.dark-theme) .text-gray-900 {
+      color: #111827 !important;
+    }
+    body:not(.dark-theme) .text-gray-800 {
+      color: #1f2937 !important;
+    }
+    body:not(.dark-theme) .text-gray-700 {
+      color: #374151 !important;
+    }
+
+    /* Profile Information Modal overrides */
+    /* Light theme - Force white backgrounds and dark text */
+    body:not(.dark-theme) #profileModal .bg-white,
+    body:not(.dark-theme) #profileModal div[class*="bg-"]:not([class*="bg-blue"]):not([class*="bg-green"]):not([class*="bg-purple"]),
+    body:not(.dark-theme) #profileModal .rounded-lg {
+      background-color: white !important;
+      border: 1px solid #e5e7eb !important;
+    }
+    body:not(.dark-theme) #profileModal .text-gray-900,
+    body:not(.dark-theme) #profileModal .text-gray-300,
+    body:not(.dark-theme) #profileModal .text-gray-700,
+    body:not(.dark-theme) #profileModal .text-gray-400,
+    body:not(.dark-theme) #profileModal .font-bold,
+    body:not(.dark-theme) #profileModal .font-semibold,
+    body:not(.dark-theme) #profileModal p,
+    body:not(.dark-theme) #profileModal strong {
+      color: #111827 !important;
+    }
+    /* Dark theme - Force dark gray backgrounds and light text */
+    body.dark-theme #profileModal .bg-white,
+    body.dark-theme #profileModal div[class*="bg-"]:not([class*="bg-blue"]):not([class*="bg-green"]):not([class*="bg-purple"]),
+    body.dark-theme #profileModal .rounded-lg {
+      background-color: #374151 !important;
+      border: 1px solid #4b5563 !important;
+    }
+    body.dark-theme #profileModal .text-gray-900,
+    body.dark-theme #profileModal .text-gray-300,
+    body.dark-theme #profileModal .text-gray-700,
+    body.dark-theme #profileModal .text-gray-400,
+    body.dark-theme #profileModal .font-bold,
+    body.dark-theme #profileModal .font-semibold,
+    body.dark-theme #profileModal p,
+    body.dark-theme #profileModal strong {
+      color: #f9fafb !important;
+    }
+
+    /* My Statistics Modal overrides */
+    /* Light theme - Force white backgrounds and dark text */
+    body:not(.dark-theme) #statsModal .bg-white,
+    body:not(.dark-theme) #statsModal div[class*="bg-"]:not([class*="bg-blue"]):not([class*="bg-green"]):not([class*="bg-purple"]),
+    body:not(.dark-theme) #statsModal .rounded-lg:not([class*="bg-blue"]):not([class*="bg-green"]):not([class*="bg-purple"]) {
+      background-color: white !important;
+      border: 1px solid #e5e7eb !important;
+    }
+    body:not(.dark-theme) #statsModal .text-gray-900,
+    body:not(.dark-theme) #statsModal .text-gray-700,
+    body:not(.dark-theme) #statsModal .text-gray-400,
+    body:not(.dark-theme) #statsModal .font-bold,
+    body:not(.dark-theme) #statsModal .font-semibold,
+    body:not(.dark-theme) #statsModal p:not([class*="text-blue"]):not([class*="text-green"]):not([class*="text-purple"]),
+    body:not(.dark-theme) #statsModal strong {
+      color: #111827 !important;
+    }
+    /* Keep colored backgrounds for stat cards in light theme */
+    body:not(.dark-theme) #statsModal .bg-blue-50 {
+      background-color: #eff6ff !important;
+    }
+    body:not(.dark-theme) #statsModal .bg-green-50 {
+      background-color: #f0fdf4 !important;
+    }
+    body:not(.dark-theme) #statsModal .bg-purple-50 {
+      background-color: #faf5ff !important;
+    }
+    /* Dark theme - Force dark gray backgrounds and light text */
+    body.dark-theme #statsModal .bg-white,
+    body.dark-theme #statsModal div[class*="bg-"]:not([class*="bg-blue"]):not([class*="bg-green"]):not([class*="bg-purple"]),
+    body.dark-theme #statsModal .rounded-lg:not([class*="bg-blue"]):not([class*="bg-green"]):not([class*="bg-purple"]) {
+      background-color: #374151 !important;
+      border: 1px solid #4b5563 !important;
+    }
+    body.dark-theme #statsModal .text-gray-900,
+    body.dark-theme #statsModal .text-gray-700,
+    body.dark-theme #statsModal .text-gray-400,
+    body.dark-theme #statsModal .font-bold,
+    body.dark-theme #statsModal .font-semibold,
+    body.dark-theme #statsModal p:not([class*="text-blue"]):not([class*="text-green"]):not([class*="text-purple"]),
+    body.dark-theme #statsModal strong {
+      color: #f9fafb !important;
+    }
+    /* Keep colored backgrounds for stat cards in dark theme */
+    body.dark-theme #statsModal .bg-blue-50 {
+      background-color: #1e3a8a !important;
+    }
+    body.dark-theme #statsModal .bg-green-50 {
+      background-color: #14532d !important;
+    }
+    body.dark-theme #statsModal .bg-purple-50 {
+      background-color: #581c87 !important;
+    }
+
+    :root {
+      --main-bg: white;
+      --main-text: #23272f;
+      --header-text: #23272f;
+      --sidebar-text: #23272f;
+      --glass-text: #23272f;
+      --glass-bg: white;
+      --profile-bg: white;
+      --profile-text: #23272f;
+    }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--main-bg);
+      color: var(--main-text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.4s, color 0.4s;
+    }
+    body.dark-theme {
+      --main-bg: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+      --main-text: #e0e7ef;
+      --header-text: #e0e7ef;
+      --sidebar-text: #e0e7ef;
+      --glass-text: #e0e7ef;
+      --profile-bg: #181f2a;
+      --profile-text: #e0e7ef;
+      background: var(--main-bg);
+      color: var(--main-text);
+    }
+    body.cctv-bg::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.10;
+      background-image:
+        url('https://img.icons8.com/ios-filled/100/22304a/security-camera.png'),
+        repeating-linear-gradient(135deg, #b6c6e3 0 1px, transparent 1px 40px),
+        repeating-linear-gradient(45deg, #b6c6e3 0 1px, transparent 1px 40px);
+      background-size: 120px 120px, 100% 40px, 40px 100%;
+      background-position: 90% 10%, 0 0, 0 0;
+      background-repeat: no-repeat, repeat, repeat;
+      mix-blend-mode: multiply;
+      transition: opacity 0.4s;
+    }
+    body.dark-theme.cctv-bg::after {
+      background-image:
+        url('https://img.icons8.com/ios-filled/100/ffffff/security-camera.png'),
+        repeating-linear-gradient(135deg, #23344d 0 1px, transparent 1px 40px),
+        repeating-linear-gradient(45deg, #23344d 0 1px, transparent 1px 40px);
+      opacity: 0.18;
+    }
+    body.dark-theme {
+      --main-bg: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+      --main-text: #e0e7ef;
+      background: var(--main-bg);
+      color: var(--main-text);
+    }
+
+    /* Animated overlay for premium effect */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 70% 20%, rgba(80,180,255,0.10) 0%, transparent 60%),
+                  radial-gradient(circle at 20% 80%, rgba(80,255,180,0.10) 0%, transparent 60%);
+      animation: overlayMove 12s linear infinite alternate;
+    }
+    @keyframes overlayMove {
+      0% { background-position: 70% 20%, 20% 80%; }
+      100% { background-position: 60% 30%, 30% 70%; }
+    }
+
+    .glass {
+      background: var(--glass-bg, white);
+      backdrop-filter: blur(28px);
+      border: 1px solid rgba(229, 231, 235, 0.5);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      color: var(--glass-text);
+      transition: box-shadow 0.3s, border 0.3s, background 0.4s, color 0.4s;
+    }
+    .glass:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    body.dark-theme .glass {
+      --glass-bg: linear-gradient(120deg, rgba(20,30,48,0.85) 60%, rgba(60,80,120,0.65) 100%);
+      --glass-border: rgba(80, 180, 255, 0.18);
+      color: #e0e7ef;
+    }
+
+    .sidebar-link {
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+      font-size: 1.08rem;
+      letter-spacing: 0.01em;
+      padding-left: 0.8rem;
+      color: var(--sidebar-text);
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+      background: linear-gradient(90deg, #3b5998 0%, #22304a 100%);
+      color: #fff;
+      border-left: 3px solid #60a5fa;
+      transform: scale(1.06);
+      box-shadow: 0 2px 12px 0 rgba(80,180,255,0.10);
+    }
+    body.dark-theme .sidebar-link {
+      color: var(--sidebar-text);
+    }
+
+    .arrow {
+      transition: transform 0.3s ease;
+    }
+    .arrow.rotate {
+      transform: rotate(90deg);
+    }
+
+    .sidebar-arrow {
+      transition: transform 0.2s ease-in-out;
+      display: inline-block;
+      transform-origin: center;
+    }
+    
+    /* Ensure sidebar arrows rotate properly */
+    .sidebar-arrow.rotated {
+      transform: rotate(90deg) !important;
+    }
+      font-weight: bold;
+      user-select: none;
+    }
+
+    /* Simple dropdown menu control */
+    .sidebar-dropdown-menu {
+      transition: all 0.2s ease-in-out;
+    }
+
+    /* Ensure proper dropdown toggle styling */
+    .sidebar-dropdown-toggle {
+      cursor: pointer;
+      user-select: none;
+      border: none;
+      background: none;
+      text-align: left;
+    }
+    .sidebar-dropdown-toggle:focus {
+      outline: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* Sidebar open/closed logic */
+    #sidebar {
+      left: 0;
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(-100%);
+    }
+    body.sidebar-open #sidebar {
+      transform: translateX(0) !important;
+    }
+    body:not(.sidebar-open) #sidebar {
+      transform: translateX(-100%) !important;
+    }
+    /* Main content shifts right when sidebar is open */
+    #mainContent {
+      transition: margin-left 0.3s ease-in-out;
+      margin-left: 0;
+    }
+    body.sidebar-open #mainContent {
+      margin-left: 16rem; /* Sidebar width: 64 = 16rem */
+    }
+    
+    /* Mobile responsive design */
+    @media (max-width: 1024px) {
+      /* Sidebar becomes full width overlay on mobile */
+      #sidebar {
+        width: 80vw;
+        max-width: 320px;
+        z-index: 60;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        position: fixed !important;
+      }
+      
+      /* Main content doesn't shift on mobile - sidebar overlays */
+      body.sidebar-open #mainContent {
+        margin-left: 0 !important;
+      }
+      
+      /* Add backdrop for mobile */
+      body.sidebar-open::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 50;
+      }
+      
+      /* Header adjustments for mobile */
+      header h1 {
+        font-size: 1.25rem !important;
+        line-height: 1.75rem !important;
+      }
+      
+      /* Main content padding adjustments */
+      #mainContent {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      
+      .glass {
+        padding: 1.5rem !important;
+      }
+      
+      /* Ensure all text is readable on mobile */
+      .sidebar-link {
+        font-size: 1rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      /* Extra small screens */
+      header {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      
+      header h1 {
+        font-size: 1rem !important;
+        display: none;
+      }
+      
+      #sidebar {
+        width: 85vw;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      
+      .glass {
+        padding: 1rem !important;
+        border-radius: 1rem !important;
+      }
+      
+      #mainContent {
+        padding-top: 6rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+    }
+  </style>
+  <script>
+    // Apply theme and sidebar state before rendering
+    (function() {
+      var theme = localStorage.getItem('theme');
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+        document.documentElement.classList.add('dark'); // Add Tailwind dark class
+        document.documentElement.classList.add('cctv-bg');
+      } else {
+        document.documentElement.classList.remove('dark-theme');
+        document.documentElement.classList.remove('dark'); // Remove Tailwind dark class
+        document.documentElement.classList.add('cctv-bg');
+      }
+      
+      // Initialize sidebar state properly
+      var sidebarOpen = localStorage.getItem('sidebarOpen');
+      if (window.innerWidth >= 1024 && sidebarOpen === 'true') {
+        document.documentElement.classList.add('sidebar-open');
+      } else {
+        document.documentElement.classList.remove('sidebar-open');
+      }
+    })();
+  </script>
+</head>
+<body class="text-gray-900 dark:text-white">
+
+  <!-- 🌈 Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-6 py-4 glass flex justify-between items-center" style="background: var(--glass-bg);">
+    <div class="flex items-center gap-4">
+      <button id="toggleSidebar" class="text-2xl hover:text-sky-400 transition focus:outline-none" style="color: var(--header-text);">
+        <i class="fas fa-bars"></i>
+      </button>
+      <span class="flex items-center gap-2">
+        <i class="fas fa-video text-blue-700 dark:text-blue-400 text-3xl drop-shadow"></i>
+        <h1 class="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-blue-700 to-blue-400 dark:from-blue-400 dark:to-blue-700 bg-clip-text text-transparent drop-shadow" style="color: var(--header-text);">Remote Surveillance Hub</h1>
+      </span>
+    </div>
+
+    <!-- Theme Switch & Profile -->
+    <div class="flex items-center gap-4 relative">
+      <button id="themeSwitch" class="font-semibold text-base hover:text-yellow-400 transition-all flex items-center gap-2 focus:outline-none px-3 py-1 rounded-lg bg-white/70 dark:bg-black/20 border border-blue-900/20 shadow-sm" style="color: var(--header-text);">
+        <i class="fas fa-moon hidden" id="moonIcon"></i>
+        <i class="fas fa-sun hidden" id="sunIcon"></i>
+        <span id="themeText">Dark</span>
+      </button>
+      <div class="relative">
+        <button id="profileBtn" class="font-semibold text-base hover:text-sky-400 transition-all flex items-center gap-2 focus:outline-none" style="color: var(--header-text);">
+          <i class="fas fa-user-circle text-xl"></i> Profile
+        </button>
+        <div id="profileCard" class="absolute right-0 mt-2 w-64 rounded-lg shadow-xl p-4 hidden z-50 border border-blue-900/30" style="background: var(--glass-bg); color: var(--profile-text);">
+          {% if current_user.is_authenticated %}
+            <div class="flex items-center gap-3 mb-3">
+              {% if current_user.is_admin %}
+                <i class="fas fa-user-shield text-3xl text-blue-400"></i>
+                <div>
+                  <p class="font-bold text-lg">{{ current_user.username }}</p>
+                  <p class="text-xs text-blue-800">System Administrator</p>
+                </div>
+              {% else %}
+                <i class="fas fa-user-circle text-3xl text-green-400"></i>
+                <div>
+                  <p class="font-bold text-lg">{{ current_user.username }}</p>
+                  <p class="text-xs text-black-200">Client User</p>
+                </div>
+              {% endif %}
+            </div>
+            <p class="mb-2 text-sm"><strong>Email:</strong> {{ current_user.email }}</p>
+            {% if not current_user.is_admin %}
+              <p class="mb-2 text-sm"><strong>Assigned Sections:</strong> {{ current_user.sections|length }}</p>
+            {% endif %}
+            <a href="{{ url_for('dashboard.logout') }}" class="block w-full text-center text-red-400 hover:text-red-600 font-semibold py-2 mt-2 border-t border-gray-700">Logout</a>
+          {% else %}
+            <div class="flex items-center gap-3 mb-3">
+              <i class="fas fa-user text-3xl text-gray-400"></i>
+              <div>
+                <p class="font-bold text-lg">Guest</p>
+                <p class="text-xs text-gray-200">Not logged in</p>
+              </div>
+            </div>
+            <a href="{{ url_for('auth.login') }}" class="block w-full text-center text-blue-400 hover:text-blue-600 font-semibold py-2 mt-2 border-t border-gray-700">Login</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 📂 Sidebar - COMPLETELY REBUILT -->
+  <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 pt-24 px-6 glass z-40 overflow-y-auto">
+    <!-- Close button for mobile -->
+    <div class="lg:hidden absolute top-4 right-4">
+      <button id="closeSidebar" class="text-2xl hover:text-red-400 transition focus:outline-none" style="color: var(--sidebar-text);">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <nav class="space-y-6 text-white">
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <!-- Admin Navigation -->
+          <a href="{{ url_for('dashboard.admin_dashboard') }}"
+             class="block py-2 text-lg font-semibold sidebar-link rounded-md {% if request.endpoint == 'dashboard.admin_dashboard' %}active{% endif %}">
+           <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+          </a>
+
+          <!-- 👤 User Section -->
+          <div class="sidebar-dropdown">
+            <button class="sidebar-dropdown-toggle w-full flex justify-between items-center py-2 text-lg font-semibold sidebar-link" onclick="toggleSidebarDropdown('userDropdown', this)">
+              <span><i class="fas fa-users mr-3"></i>User </span>
+              <span class="sidebar-arrow">▸</span>
+            </button>
+            <div id="userDropdown" class="sidebar-dropdown-menu ml-4 space-y-2" style="display: none;">
+              <a href="{{ url_for('dashboard.view_users') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.view_users' %}active{% endif %}">
+                <i class="fas fa-eye mr-2"></i>View Users</a>
+              <a href="{{ url_for('dashboard.add_user') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.add_user' %}active{% endif %}">
+                <i class="fas fa-user-plus mr-2"></i>Add User</a>
+            </div>
+          </div>
+
+          <!-- 📷 Camera Section -->
+          <div class="sidebar-dropdown">
+            <button class="sidebar-dropdown-toggle w-full flex justify-between items-center py-2 text-lg font-semibold sidebar-link" onclick="toggleSidebarDropdown('cameraDropdown', this)">
+              <span><i class="fas fa-video mr-3"></i>Camera</span>
+              <span class="sidebar-arrow">▸</span>
+            </button>
+            <div id="cameraDropdown" class="sidebar-dropdown-menu ml-4 space-y-2" style="display: none;">
+              <a href="{{ url_for('dashboard.add_camera') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.add_camera' %}active{% endif %}">
+                <i class="fas fa-camera mr-2"></i>Add Camera</a>
+              <a href="{{ url_for('dashboard.view_cameras') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.view_cameras' %}active{% endif %}">
+                <i class="fas fa-list mr-2"></i>View Cameras</a>
+              <a href="{{ url_for('dashboard.admin_streams') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.admin_streams' %}active{% endif %}">
+                <i class="fas fa-broadcast-tower mr-2"></i>Live Streams</a>
+            </div>
+          </div>
+
+          <!-- 📁 Section -->
+          <div class="sidebar-dropdown">
+            <button class="sidebar-dropdown-toggle w-full flex justify-between items-center py-2 text-lg font-semibold sidebar-link" onclick="toggleSidebarDropdown('sectionDropdown', this)">
+              <span><i class="fas fa-th-large mr-3"></i>Section</span>
+              <span class="sidebar-arrow">▸</span>
+            </button>
+            <div id="sectionDropdown" class="sidebar-dropdown-menu ml-4 space-y-2" style="display: none;">
+              <a href="{{ url_for('dashboard.add_section') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.add_section' %}active{% endif %}">
+                <i class="fas fa-plus-square mr-2"></i>Add Section</a>
+              <a href="{{ url_for('dashboard.assign_section') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.assign_section' %}active{% endif %}">
+                <i class="fas fa-user-tag mr-2"></i>Assign Section</a>
+            </div>
+          </div>
+
+          <!-- 🔍 View -->
+          <div class="sidebar-dropdown">
+            <button class="sidebar-dropdown-toggle w-full flex justify-between items-center py-2 text-lg font-semibold sidebar-link" onclick="toggleSidebarDropdown('viewDropdown', this)">
+              <span><i class="fas fa-search mr-3"></i>View</span>
+              <span class="sidebar-arrow">▸</span>
+            </button>
+            <div id="viewDropdown" class="sidebar-dropdown-menu ml-4 space-y-2" style="display: none;">
+              <a href="{{ url_for('dashboard.view_assignments') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.view_assignments' %}active{% endif %}">
+                <i class="fas fa-clipboard-list mr-2"></i> Assignments</a>
+              <a href="{{ url_for('dashboard.view_sections') }}" class="block py-1 sidebar-link {% if request.endpoint == 'dashboard.view_sections' %}active{% endif %}">
+                <i class="fas fa-layer-group mr-2"></i>Sections</a>
+            </div>
+          </div>
+
+          <!-- 📞 Contact Submissions Section -->
+          <a href="{{ url_for('dashboard.contact_submissions') }}" class="block py-2 text-lg font-semibold sidebar-link rounded-md {% if request.endpoint == 'dashboard.contact_submissions' %}active{% endif %}">
+            <i class="fas fa-envelope mr-3"></i>Contact Forms
+          </a>
+
+          <!-- 📢 Send Notifications Section -->
+          <a href="{{ url_for('dashboard.send_notification') }}" class="block py-2 text-lg font-semibold sidebar-link rounded-md {% if request.endpoint == 'dashboard.send_notification' %}active{% endif %}">
+            <i class="fas fa-paper-plane mr-3"></i> Notifications
+          </a>
+
+        {% else %}
+          <!-- Client Navigation -->
+          <a href="{{ url_for('dashboard.client_dashboard') }}"
+             class="block py-2 text-lg font-semibold sidebar-link rounded-md {% if request.endpoint == 'dashboard.client_dashboard' %}active{% endif %}">
+             <i class="fas fa-home mr-2"></i>My Dashboard
+          </a>
+          
+          <a href="{{ url_for('dashboard.client_streams') }}"
+             class="block py-2 text-lg font-semibold sidebar-link rounded-md {% if request.endpoint == 'dashboard.client_streams' %}active{% endif %}">
+             <i class="fas fa-play-circle mr-2"></i>My Live Streams
+          </a>
+          
+          <a href="{{ url_for('dashboard.client_notifications') }}"
+             class="block py-2 text-lg font-semibold sidebar-link rounded-md {% if request.endpoint == 'dashboard.client_notifications' %}active{% endif %}">
+             <i class="fas fa-bell mr-2"></i>Notifications
+             <span id="notificationCount" class="ml-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full" style="display: none;">0</span>
+          </a>
+          
+          <!-- Client Profile Section -->
+          <div class="sidebar-dropdown">
+            <button class="sidebar-dropdown-toggle w-full flex justify-between items-center py-2 text-lg font-semibold sidebar-link" onclick="toggleSidebarDropdown('clientDropdown', this)">
+              <span><i class="fas fa-user-cog mr-2"></i>My Account</span>
+              <span class="sidebar-arrow">▸</span>
+            </button>
+            <div id="clientDropdown" class="sidebar-dropdown-menu ml-4 space-y-2" style="display: none;">
+              <a href="#" onclick="showProfileInfo()" class="block py-1 sidebar-link">
+                 <i class="fas fa-info-circle mr-2"></i>Profile Info</a>
+              <a href="#" onclick="showMyStats()" class="block py-1 sidebar-link">
+                 <i class="fas fa-chart-pie mr-2"></i>My Statistics</a>
+              <a href="{{ url_for('dashboard.logout') }}" class="block py-1 sidebar-link text-red-400 hover:text-red-300">
+                 <i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    </nav>
+  </aside>
+
+  <!-- Profile Info Modal -->
+  <div id="profileModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-gray-900">Profile Information</h3>
+        <button onclick="closeModal('profileModal')" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        {% if current_user.is_authenticated %}
+          <div class="flex items-center mb-4">
+            {% if current_user.is_admin %}
+              <i class="fas fa-user-shield text-3xl text-blue-500 mr-3"></i>
+            {% else %}
+              <i class="fas fa-user-circle text-3xl text-green-500 mr-3"></i>
+            {% endif %}
+            <div>
+              <p class="font-bold text-lg text-gray-900">{{ current_user.username }}</p>
+              <p class="text-sm text-gray-700">
+                {% if current_user.is_admin %}System Administrator{% else %}Client User{% endif %}
+              </p>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-gray-200">
+            <p class="text-sm text-gray-900"><strong>Email:</strong> {{ current_user.email }}</p>
+            <p class="text-sm text-gray-900"><strong>Role:</strong> 
+              {% if current_user.is_admin %}Administrator{% else %}Client User{% endif %}
+            </p>
+            {% if not current_user.is_admin %}
+              <p class="text-sm text-gray-900"><strong>Assigned Sections:</strong> {{ current_user.sections|length }}</p>
+            {% endif %}
+            <p class="text-sm text-gray-900"><strong>Account Status:</strong> Active</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Modal -->
+  <div id="statsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-gray-900">My Statistics</h3>
+        <button onclick="closeModal('statsModal')" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <div class="space-y-4">
+        {% if current_user.is_authenticated %}
+          {% if not current_user.is_admin %}
+            <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg">
+              <div class="flex items-center mb-2">
+                <i class="fas fa-th-large text-blue-500 mr-2"></i>
+                <span class="font-semibold text-gray-900 dark:text-white">Assigned Sections</span>
+              </div>
+              <p class="text-2xl font-bold text-blue-600">{{ current_user.sections|length }}</p>
+              <p class="text-sm text-gray-700 dark:text-gray-400">Monitoring areas under your supervision</p>
+            </div>
+            
+            <div class="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
+              <div class="flex items-center mb-2">
+                <i class="fas fa-video text-green-500 mr-2"></i>
+                <span class="font-semibold text-gray-900 dark:text-white">Available Cameras</span>
+              </div>
+              <p class="text-2xl font-bold text-green-600" id="modalCameraCount">
+                {% if current_user.sections %}
+                  {% set total_cameras = [] %}
+                  {% for section in current_user.sections %}
+                    {% for camera in section.cameras %}
+                      {{ total_cameras.append(1) or "" }}
+                    {% endfor %}
+                  {% endfor %}
+                  {{ total_cameras|length }}
+                {% else %}
+                  0
+                {% endif %}
+              </p>
+              <p class="text-sm text-gray-700">Camera streams you can access</p>
+            </div>
+            
+            <div class="bg-purple-50 p-4 rounded-lg">
+              <div class="flex items-center mb-2">
+                <i class="fas fa-check-circle text-purple-500 mr-2"></i>
+                <span class="font-semibold text-gray-900">Account Status</span>
+              </div>
+              <p class="text-lg font-bold text-purple-600">Active</p>
+              <p class="text-sm text-gray-700">Full access to assigned resources</p>
+            </div>
+          {% else %}
+            <div class="bg-blue-50 p-4 rounded-lg text-center">
+              <i class="fas fa-user-shield text-4xl text-blue-500 mb-3"></i>
+              <p class="font-semibold text-gray-900">Administrator Account</p>
+              <p class="text-sm text-gray-700 mt-2">
+                Detailed statistics are available in the admin dashboard.
+              </p>
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 📌 Global Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div id="global-flash" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
+        {% for category, message in messages %}
+          {# Only show logout message if not authenticated and not after a new login #}
+          {% if 'logout' in message|lower and not current_user.is_authenticated %}
+            <div class="bg-green-600 text-white px-4 py-3 rounded-lg shadow-lg mb-2 text-center font-semibold animate-fade-in">
+              {{ message }}
+            </div>
+          {% elif 'logout' not in message|lower %}
+           -->
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- 📌 Main Content -->
+  <main id="mainContent" class="pt-28 px-4 md:px-8 transition-all duration-300 max-w-7xl mx-auto relative z-10">
+    <div class="glass p-8 md:p-12 rounded-3xl shadow-2xl border border-blue-900/20">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- ⚙️ JavaScript -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+  <script>
+    // Theme Switcher
+    const themeSwitch = document.getElementById('themeSwitch');
+    const themeText = document.getElementById('themeText');
+    const moonIcon = document.getElementById('moonIcon');
+    const sunIcon = document.getElementById('sunIcon');
+    function setTheme(dark) {
+      if (dark) {
+        document.body.classList.add('dark-theme');
+        document.documentElement.classList.add('dark-theme');
+        document.documentElement.classList.add('dark'); // Add Tailwind dark class
+        document.body.classList.add('cctv-bg');
+        themeText.textContent = 'Light';
+        moonIcon.classList.add('hidden');
+        sunIcon.classList.remove('hidden');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-theme');
+        document.documentElement.classList.remove('dark-theme');
+        document.documentElement.classList.remove('dark'); // Remove Tailwind dark class
+        document.body.classList.add('cctv-bg');
+        themeText.textContent = 'Dark';
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        localStorage.setItem('theme', 'light');
+      }
+      // Instantly update all client-side text color classes for theme switch
+      updateClientTextColors();
+    }
+
+    // Update all relevant client-side text color classes instantly
+    function updateClientTextColors() {
+      // Dashboard
+      document.querySelectorAll('.dashboard-card-title, .dashboard-card-title *, .dashboard-card-value, .dashboard-card-desc').forEach(el => {
+        el.style.color = '#fff';
+      });
+      // Streams
+      document.querySelectorAll('.stream-card-title, .stream-card-title *, .stream-card-value, .stream-card-desc').forEach(el => {
+        el.style.color = '#fff';
+      });
+      // Notifications
+      document.querySelectorAll('.notif-card-title, .notif-card-title *, .notif-card-value, .notif-card-desc').forEach(el => {
+        el.style.color = '#fff';
+      });
+      // Profile/Statistics modals (client only)
+      document.querySelectorAll('.profile-modal-content, .stats-modal-content').forEach(el => {
+        el.style.color = '#fff';
+      });
+      // Welcome text (dashboard)
+      document.querySelectorAll('.welcome-user-text').forEach(el => {
+        el.style.color = '#fff';
+      });
+    }
+
+    // On page load, ensure text color is correct for current theme
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM Content Loaded - Initializing page...');
+      updateClientTextColors();
+      
+      // Double-check sidebar functionality after DOM is ready
+      setTimeout(function() {
+        const toggleBtn = document.getElementById('toggleSidebar');
+        const sidebar = document.getElementById('sidebar');
+        
+        if (toggleBtn && sidebar) {
+          console.log('Sidebar elements found - menu should work properly');
+        } else {
+          console.error('Missing sidebar elements:', {toggleBtn, sidebar});
+        }
+      }, 100);
+    });
+    // Initial theme
+    const savedTheme = localStorage.getItem('theme');
+    setTheme(savedTheme === 'dark');
+    themeSwitch.addEventListener('click', function() {
+      setTheme(!document.body.classList.contains('dark-theme'));
+    });
+    // Sidebar logic
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const closeBtn = document.getElementById('closeSidebar');
+
+    // Initialize sidebar state
+    function initializeSidebar() {
+      // On desktop, check localStorage for saved state
+      if (window.innerWidth >= 1024) {
+        const savedState = localStorage.getItem('sidebarOpen');
+        if (savedState === 'true') {
+          document.body.classList.add('sidebar-open');
+        } else {
+          document.body.classList.remove('sidebar-open');
+        }
+      } else {
+        // On mobile, always start closed
+        document.body.classList.remove('sidebar-open');
+      }
+    }
+
+    // Toggle sidebar function
+    function toggleSidebarState() {
+      const isOpen = document.body.classList.contains('sidebar-open');
+      
+      if (isOpen) {
+        document.body.classList.remove('sidebar-open');
+        localStorage.setItem('sidebarOpen', 'false');
+      } else {
+        document.body.classList.add('sidebar-open');
+        localStorage.setItem('sidebarOpen', 'true');
+      }
+    }
+
+    // Close sidebar function
+    function closeSidebarState() {
+      document.body.classList.remove('sidebar-open');
+      localStorage.setItem('sidebarOpen', 'false');
+    }
+
+    // Handle window resize
+    function handleResize() {
+      if (window.innerWidth >= 1024) {
+        // Desktop: restore saved state
+        const savedState = localStorage.getItem('sidebarOpen');
+        if (savedState === 'true') {
+          document.body.classList.add('sidebar-open');
+        }
+      } else {
+        // Mobile: close sidebar
+        document.body.classList.remove('sidebar-open');
+      }
+    }
+
+    // Initialize on page load
+    initializeSidebar();
+    
+    // Handle window resize
+    window.addEventListener('resize', handleResize);
+
+    // Event listeners
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleSidebarState();
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        closeSidebarState();
+      });
+    }
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+      if (window.innerWidth < 1024 && 
+          document.body.classList.contains('sidebar-open') && 
+          !sidebar.contains(e.target) && 
+          !toggleBtn.contains(e.target)) {
+        closeSidebarState();
+      }
+    });
+
+    // Prevent sidebar clicks from closing it
+    if (sidebar) {
+      sidebar.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+    }
+
+    // COMPLETELY NEW SIDEBAR DROPDOWN SYSTEM - CLEAN & SIMPLE
+    function toggleSidebarDropdown(dropdownId, buttonElement) {
+      console.log('�️ Toggling dropdown:', dropdownId);
+      
+      const dropdown = document.getElementById(dropdownId);
+      const arrow = buttonElement.querySelector('.sidebar-arrow');
+      
+      if (!dropdown || !arrow) {
+        console.error('❌ Missing elements for:', dropdownId);
+        return;
+      }
+      
+      // Check if currently open
+      const isOpen = dropdown.style.display === 'block';
+      
+      // Close ALL dropdowns first
+      document.querySelectorAll('.sidebar-dropdown-menu').forEach(menu => {
+        menu.style.display = 'none';
+        localStorage.setItem(menu.id + '_open', 'false');
+      });
+      
+      // Reset ALL arrows
+      document.querySelectorAll('.sidebar-arrow').forEach(arr => {
+        arr.textContent = '▸';
+        arr.classList.remove('rotated');
+        arr.style.transform = '';
+      });
+      
+      // If was closed, open it
+      if (!isOpen) {
+        dropdown.style.display = 'block';
+        arrow.textContent = '▾';
+        arrow.classList.add('rotated');
+        localStorage.setItem(dropdownId + '_open', 'true');
+        console.log('✅ Opened:', dropdownId);
+      } else {
+        console.log('🔒 Closed:', dropdownId);
+      }
+    }
+
+    // Restore dropdown states on page load
+    function restoreDropdownStates() {
+      console.log('🔄 Restoring dropdown states...');
+      
+      const dropdowns = ['userDropdown', 'cameraDropdown', 'sectionDropdown', 'viewDropdown', 'clientDropdown'];
+      
+      dropdowns.forEach(dropdownId => {
+        const dropdown = document.getElementById(dropdownId);
+        const isOpen = localStorage.getItem(dropdownId + '_open') === 'true';
+        
+        if (dropdown) {
+          if (isOpen) {
+            dropdown.style.display = 'block';
+            const button = document.querySelector(`[onclick*="${dropdownId}"]`);
+            if (button) {
+              const arrow = button.querySelector('.sidebar-arrow');
+              if (arrow) {
+                arrow.textContent = '▾';
+                arrow.classList.add('rotated');
+              }
+            }
+            console.log('✅ Restored open state for:', dropdownId);
+          } else {
+            dropdown.style.display = 'none';
+            console.log('� Restored closed state for:', dropdownId);
+          }
+        }
+      });
+    }
+
+    // Initialize dropdowns when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('� Initializing sidebar dropdowns...');
+      
+      // Ensure all dropdowns start closed
+      document.querySelectorAll('.sidebar-dropdown-menu').forEach(menu => {
+        menu.style.display = 'none';
+      });
+      
+      // Restore saved states
+      setTimeout(restoreDropdownStates, 100);
+      
+      console.log('✅ Sidebar initialization complete');
+    });
+
+    // Client-specific functions
+    {% if current_user.is_authenticated %}
+      window.showProfileInfo = function() {
+        document.getElementById('profileModal').classList.remove('hidden');
+      };
+
+      {% if not current_user.is_admin %}
+        window.showMyStats = function() {
+          document.getElementById('statsModal').classList.remove('hidden');
+        };
+      {% else %}
+        window.showMyStats = function() {
+          document.getElementById('statsModal').classList.remove('hidden');
+        };
+      {% endif %}
+    {% else %}
+      window.showProfileInfo = function() {
+        alert('Please log in to view profile information.');
+      };
+      window.showMyStats = function() {
+        alert('Please log in to view statistics.');
+      };
+    {% endif %}
+
+    // Modal functions
+    window.closeModal = function(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    };
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+      const profileModal = document.getElementById('profileModal');
+      const statsModal = document.getElementById('statsModal');
+      
+      if (event.target === profileModal) {
+        profileModal.classList.add('hidden');
+      }
+      if (event.target === statsModal) {
+        statsModal.classList.add('hidden');
+      }
+    };
+
+    // Close modals with Escape key
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        document.getElementById('profileModal').classList.add('hidden');
+        document.getElementById('statsModal').classList.add('hidden');
+      }
+    });
+
+    // Profile panel toggle
+    const profileBtn = document.getElementById('profileBtn');
+    const profileCard = document.getElementById('profileCard');
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileCard.classList.toggle('hidden');
+    });
+
+    // Close profile dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!profileBtn.contains(e.target) && !profileCard.contains(e.target)) {
+        profileCard.classList.add('hidden');
+      }
+    });
+
+    // Notification count update functionality
+    {% if current_user.is_authenticated and not current_user.is_admin %}
+      function updateNotificationCount() {
+        fetch('/get_unread_count')
+          .then(response => response.json())
+          .then(data => {
+            const countElement = document.getElementById('notificationCount');
+            if (data.count > 0) {
+              countElement.textContent = data.count;
+              countElement.style.display = 'inline';
+            } else {
+              countElement.style.display = 'none';
+            }
+          })
+          .catch(error => console.error('Error fetching notification count:', error));
+      }
+
+      // Update notification count on page load
+      updateNotificationCount();
+
+      // Update notification count every 30 seconds
+      setInterval(updateNotificationCount, 30000);
+
+      // Function to mark individual notification as read
+      window.markNotificationRead = function(notificationId) {
+        return fetch('/mark_notification_read/' + notificationId, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            updateNotificationCount();
+            return true;
+          }
+          return false;
+        })
+        .catch(error => {
+          console.error('Error marking notification as read:', error);
+          return false;
+        });
+      };
+    {% endif %}
+  </script>
+
+</body>
+</html>

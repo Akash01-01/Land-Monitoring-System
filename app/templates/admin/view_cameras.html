@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}View Cameras{% endblock %}
+
+{% block content %}
+<style>
+  .success-message {
+    color: #16a34a !important;
+    background-color: #dcfce7 !important;
+    border: 1px solid #16a34a !important;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  html.dark-theme .success-message,
+  body.dark-theme .success-message,
+  .dark-theme .success-message {
+    color: #22c55e !important;
+    background-color: #14532d !important;
+    border-color: #22c55e !important;
+  }
+</style>
+<h2 class="text-xl font-bold mb-4 text-gray-800 dark:text-white">All Cameras</h2>
+
+<table class="w-full border-2 border-gray-800 dark:border-gray-300 text-sm bg-gray-50 dark:bg-gray-800">
+  <thead>
+    <tr class="bg-gray-100 dark:bg-gray-700">
+      <th class="p-2 border border-gray-800 dark:border-gray-300 font-bold text-gray-800 dark:text-white">#</th>
+      <th class="p-2 border border-gray-800 dark:border-gray-300 font-bold text-gray-800 dark:text-white">Name</th>
+      <th class="p-2 border border-gray-800 dark:border-gray-300 font-bold text-gray-800 dark:text-white">RTSP URL</th>
+      <th class="p-2 border border-gray-800 dark:border-gray-300 font-bold text-gray-800 dark:text-white">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cam in cameras %}
+    <tr class="hover:bg-gray-100 dark:hover:bg-gray-700 bg-white dark:bg-gray-800">
+      <td class="p-2 border border-gray-800 dark:border-gray-300 text-gray-800 dark:text-white">{{ loop.index }}</td>
+      <td class="p-2 border border-gray-800 dark:border-gray-300 text-gray-800 dark:text-white">{{ cam.name }}</td>
+      <td class="p-2 border border-gray-800 dark:border-gray-300 text-xs text-gray-800 dark:text-white">{{ cam.rtsp_url }}</td>
+      <td class="p-2 border border-gray-800 dark:border-gray-300">
+        <a href="{{ url_for('dashboard.edit_camera', cam_id=cam.id) }}" class="text-blue-600 dark:text-blue-400 hover:underline">Edit</a> |
+        <a href="{{ url_for('dashboard.delete_camera', cam_id=cam.id) }}" class="text-red-600 dark:text-red-400 hover:underline" onclick="return confirm('Delete this camera?')">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Theme switching support for instant border and background color changes
+    function updateTableTheme() {
+        const table = document.querySelector('table');
+        const tableElements = document.querySelectorAll('table, th, td, tr');
+        const isDark = document.documentElement.classList.contains('dark') || 
+                      document.body.classList.contains('dark-theme') ||
+                      document.documentElement.classList.contains('dark-theme');
+        
+        tableElements.forEach(element => {
+            if (isDark) {
+                // Dark theme: light borders, dark backgrounds
+                element.classList.remove('border-gray-800', 'bg-gray-50', 'bg-gray-100', 'text-gray-800', 'bg-white');
+                element.classList.add('border-gray-300');
+                
+                if (element.tagName === 'TABLE') {
+                    element.classList.add('bg-gray-800');
+                } else if (element.tagName === 'TH') {
+                    element.classList.add('bg-gray-700', 'text-white');
+                } else if (element.tagName === 'TD') {
+                    element.classList.add('text-white');
+                } else if (element.tagName === 'TR') {
+                    element.classList.add('bg-gray-800');
+                }
+            } else {
+                // Light theme: dark borders, light backgrounds
+                element.classList.remove('border-gray-300', 'bg-gray-800', 'bg-gray-700', 'text-white');
+                element.classList.add('border-gray-800');
+                
+                if (element.tagName === 'TABLE') {
+                    element.classList.add('bg-gray-50');
+                } else if (element.tagName === 'TH') {
+                    element.classList.add('bg-gray-100', 'text-gray-800');
+                } else if (element.tagName === 'TD') {
+                    element.classList.add('text-gray-800');
+                } else if (element.tagName === 'TR') {
+                    element.classList.add('bg-white');
+                }
+            }
+        });
+    }
+    
+    // Update table theme on theme change
+    const themeObserver = new MutationObserver(updateTableTheme);
+    themeObserver.observe(document.documentElement, { 
+        attributes: true, 
+        attributeFilter: ['class'] 
+    });
+    themeObserver.observe(document.body, { 
+        attributes: true, 
+        attributeFilter: ['class'] 
+    });
+    
+    // Initial update
+    updateTableTheme();
+});
+</script>
+
+{% endblock %}

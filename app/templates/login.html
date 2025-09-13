@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting to Login...</title>
+    <script>
+        // Immediately redirect to the landing page where the actual login form is
+        window.location.href = "{{ url_for('landing') }}";
+    </script>
+</head>
+<body>
+    <div style="text-align: center; margin-top: 50px; font-family: Arial, sans-serif;">
+        <h2>Redirecting to login page...</h2>
+        <p>If you are not redirected automatically, <a href="{{ url_for('landing') }}">click here</a>.</p>
+    </div>
+</body>
+</html>

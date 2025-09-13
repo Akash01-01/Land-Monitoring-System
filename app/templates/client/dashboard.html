@@ -1,0 +1,628 @@
+{% extends 'base.html' %}
+
+{% block title %}Client Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  /* Responsive text colors for dashboard cards in both themes */
+  .dashboard-card-title,
+  .dashboard-card-title *,
+  .dashboard-card-value,
+  .dashboard-card-desc {
+    color: #374151 !important; /* Gray-700 for light theme */
+  }
+  
+  .dark .dashboard-card-title,
+  .dark .dashboard-card-title *,
+  .dark .dashboard-card-value,
+  .dark .dashboard-card-desc {
+    color: #f3f4f6 !important; /* Gray-100 for dark theme */
+  }
+
+  /* Fullscreen modal styles */
+  .fullscreen-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .fullscreen-modal.active {
+    display: flex;
+  }
+
+  .fullscreen-content {
+    max-width: 95%;
+    max-height: 95%;
+    position: relative;
+  }
+
+  .fullscreen-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    color: #333;
+    font-size: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .fullscreen-close:hover {
+    background: #fff;
+    transform: scale(1.1);
+  }
+
+  /* Professional camera card styles */
+  .camera-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    background: white !important; /* Force white background in light theme */
+  }
+
+  .dark .camera-card {
+    background: #374151 !important; /* Force gray background in dark theme */
+  }
+
+  .camera-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .camera-stream {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: all 0.3s ease;
+  }
+
+  .camera-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.7) 100%);
+    opacity: 0;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    z-index: 5;
+  }
+
+  .camera-card:hover .camera-overlay {
+    opacity: 1;
+  }
+
+  .camera-name-overlay {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    margin-left: 50px; /* Add margin to avoid overlap with fullscreen icon */
+  }
+
+  .camera-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Fullscreen icon in top left corner */
+  .fullscreen-icon {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    opacity: 0;
+    z-index: 15;
+  }
+
+  .camera-card:hover .fullscreen-icon {
+    opacity: 1;
+  }
+
+  .fullscreen-icon:hover {
+    background: rgba(0, 0, 0, 0.9);
+    transform: scale(1.1);
+  }
+
+  .camera-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .live-indicator {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .camera-info {
+    padding: 12px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dark .camera-info {
+    background: #4b5563; /* Gray-600 for better visibility */
+  }
+
+  .camera-title {
+    font-weight: 600;
+    color: #1f2937; /* Gray-800 for better contrast in light theme */
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dark .camera-title {
+    color: #f9fafb; /* Gray-50 for better contrast in dark theme */
+  }
+
+  .status-badge {
+    background: #10b981;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Motion detection toggle card styles */
+  .motion-toggle-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .motion-toggle-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+  }
+
+  /* Toggle switch styles */
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 34px;
+  }
+
+  .toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+  }
+
+  input:checked + .toggle-slider {
+    background-color: #10b981;
+  }
+
+  input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+  }
+
+  .motion-status-text {
+    font-weight: 600;
+    transition: color 0.3s ease;
+  }
+</style>
+
+<div class="container mx-auto px-4 py-8">
+  <!-- Top Bar -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-6">
+    <div class="flex justify-between items-center">
+      <!-- Clock -->
+      <div class="flex items-center space-x-4">
+        <div class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg transition-colors">
+          <i class="fas fa-clock text-white mr-2"></i>
+          <span id="realTimeClock" class="font-mono text-white font-semibold">--:--:--</span>
+        </div>
+      </div>
+      
+      <!-- Motion Notifications Button -->
+      <div class="flex items-center space-x-4">
+        <a href="{{ url_for('dashboard.motion_notifications') }}" 
+           class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors relative motion-alert-btn">
+          <i class="fas fa-running mr-2"></i>
+          Motion Alerts
+          <span id="motionBadge" class="absolute -top-2 -right-2 bg-yellow-400 text-red-800 text-xs rounded-full px-2 py-1 font-bold hidden">
+            0
+          </span>
+        </a>
+        <a href="{{ url_for('dashboard.client_notifications') }}" 
+           class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors">
+          <i class="fas fa-bell mr-2"></i>
+          All Notifications
+        </a>
+      </div>
+      
+      <!-- User Info -->
+      <div class="flex items-center space-x-4">
+        <span class="font-bold text-lg animate-pulse welcome-user-text">Welcome, {{ current_user.username }}</span>
+        <a href="{{ url_for('dashboard.logout') }}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+          <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards for Client -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Assigned Sections Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border-l-4 border-green-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="dashboard-card-title text-lg font-semibold mb-2">My Sections</h3>
+          <p class="dashboard-card-value text-3xl font-bold text-green-600">{{ sections|length }}</p>
+          <p class="dashboard-card-desc text-sm mt-1">Assigned monitoring areas</p>
+        </div>
+        <div class="bg-green-100 dark:bg-green-900 p-4 rounded-full">
+          <i class="fas fa-th-large text-green-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Cameras Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border-l-4 border-purple-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="dashboard-card-title text-lg font-semibold mb-2">My Cameras</h3>
+          <p class="dashboard-card-value text-3xl font-bold text-purple-600">{{ total_cameras }}</p>
+          <p class="dashboard-card-desc text-sm mt-1">Available camera streams</p>
+        </div>
+        <div class="bg-purple-100 dark:bg-purple-900 p-4 rounded-full">
+          <i class="fas fa-video text-purple-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Streams Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 border-l-4 border-blue-500"
+         onclick="window.location.href='{{ url_for('dashboard.client_streams') }}'" title="View all streams">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="dashboard-card-title text-lg font-semibold mb-2">Live Streams</h3>
+          <p class="text-3xl font-bold text-blue-600">
+            <i class="fas fa-circle text-green-500 text-sm animate-pulse mr-2"></i>LIVE
+          </p>
+          <p class="dashboard-card-desc text-sm mt-1">Click to view all streams</p>
+        </div>
+        <div class="bg-blue-100 dark:bg-blue-900 p-4 rounded-full">
+          <i class="fas fa-play text-blue-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Streams Section -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
+        <i class="fas fa-video text-blue-500 mr-3"></i>
+        My Camera Streams
+        <span class="ml-3 text-sm bg-green-100 dark:bg-green-900 text-green-600 px-2 py-1 rounded-full">
+          <i class="fas fa-circle text-xs mr-1 animate-pulse"></i>Live
+        </span>
+      </h2>
+      
+      <div class="flex space-x-2">
+        <button onclick="refreshAllStreams()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+          <i class="fas fa-refresh mr-2"></i>Refresh All
+        </button>
+      </div>
+    </div>
+
+    {% if sections %}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for section in sections %}
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+          <h3 class="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-200 flex items-center">
+            <i class="fas fa-th-large text-green-500 mr-2"></i>
+            {{ section.name }}
+          </h3>            {% for cam in section.cameras %}
+              <div class="camera-card mb-4">
+                <div class="relative">
+                  {% set url = cam.rtsp_url|lower %}
+                  {% if 'youtube.com' in url or 'youtu.be' in url %}
+                    <!-- YouTube embed -->
+                    {% set yt_id = cam.rtsp_url | regex_replace('.*(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\\w-]{11}).*', '\1') %}
+                    <iframe src="https://www.youtube.com/embed/{{ yt_id }}?autoplay=1&mute=1" 
+                            frameborder="0" allowfullscreen class="camera-stream"></iframe>
+                  {% elif url.endswith('.mp4') or url.endswith('.webm') or url.endswith('.ogg') or url.endswith('.m3u8') %}
+                    <!-- Direct video file stream -->
+                    <video src="{{ cam.rtsp_url }}" controls autoplay muted class="camera-stream"></video>
+                  {% elif url.startswith('http') and (url.endswith('/video') or url.endswith('/mjpeg') or ':8080' in url or '/video' in url or '/mjpeg' in url or 'mjpeg' in url or 'video' in url) %}
+                    <!-- MJPEG/HTTP stream (phone webcam, IP Webcam app) -->
+                    <img src="{{ cam.rtsp_url }}" alt="Camera Stream for {{ cam.name }}" class="camera-stream" />
+                  {% elif url.endswith('.jpg') or url.endswith('.jpeg') or url.endswith('.png') or url.endswith('.gif') %}
+                    <!-- Image stream -->
+                    <img src="{{ cam.rtsp_url }}" alt="Camera Stream for {{ cam.name }}" class="camera-stream" />
+                  {% elif url.startswith('http') %}
+                    <!-- Other HTTP streams: try video, fallback to image -->
+                    <video src="{{ cam.rtsp_url }}" controls autoplay muted class="camera-stream" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"></video>
+                    <img src="{{ cam.rtsp_url }}" alt="Camera Stream for {{ cam.name }}" class="camera-stream" style="display:none;" />
+                  {% else %}
+                    <!-- Fallback to Flask endpoint (RTSP etc.) -->
+                    <img src="{{ url_for('stream.stream_camera', camera_id=cam.id) }}" 
+                         alt="Camera Stream for {{ cam.name }}" 
+                         class="camera-stream"
+                         onerror="this.onerror=null;this.src='/static/images/loginimage.jpg';this.classList.add('opacity-50');" />
+                  {% endif %}
+                  
+                  <!-- Fullscreen icon in top left corner -->
+                  <button class="fullscreen-icon" onclick="openFullscreen('{{ cam.name }}', '{{ cam.rtsp_url }}', '{{ url_for('stream.stream_camera', camera_id=cam.id) }}', '{{ url }}')">
+                    <i class="fas fa-expand"></i>
+                  </button>
+                  
+                  <!-- Camera overlay with controls -->
+                  <div class="camera-overlay">
+                    <div class="camera-name-overlay">{{ cam.name }}</div>
+                    <div class="camera-controls">
+                      <div class="camera-status">
+                        <div class="live-indicator"></div>
+                        <span>LIVE</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Camera info bar -->
+                <div class="camera-info">
+                  <div class="camera-title">
+                    <i class="fas fa-video text-purple-500"></i>
+                    {{ cam.name }}
+                  </div>
+                  <div class="status-badge">
+                    <div class="live-indicator" style="width: 6px; height: 6px;"></div>
+                    <span>Active</span>
+                  </div>
+                </div>
+                <!-- Always-on audio player -->
+                <div style="margin-top: 8px; display: flex; align-items: center; justify-content: flex-start;">
+                  <audio controls autoplay style="width: 100%; max-width: 220px;">
+                    <source src="{{ url_for('stream.stream_audio', camera_id=cam.id) }}" type="audio/wav">
+                    Your browser does not support the audio element.
+                  </audio>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-12">
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-8">
+          <i class="fas fa-video-slash text-gray-400 text-6xl mb-4"></i>
+          <h3 class="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">No Camera Streams</h3>
+          <p class="text-gray-500 dark:text-gray-400 mb-4">You don't have access to any camera streams yet.</p>
+          <p class="text-sm text-gray-400">Contact your administrator to get camera access.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Fullscreen Modal -->
+  <div id="fullscreenModal" class="fullscreen-modal">
+    <div class="fullscreen-content">
+      <button class="fullscreen-close" onclick="closeFullscreen()">
+        <i class="fas fa-times"></i>
+      </button>
+      <div id="fullscreenStream"></div>
+      <!-- Fullscreen audio player -->
+      <div id="fullscreenAudio" style="margin-top: 12px; display: flex; align-items: center; justify-content: center;">
+        <!-- Audio element will be injected by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Real-time clock
+  function updateClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    document.getElementById('realTimeClock').textContent = timeString;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Refresh all streams function
+  window.refreshAllStreams = function() {
+    location.reload();
+  };
+
+  // Fullscreen functionality
+  window.openFullscreen = function(cameraName, rtspUrl, streamUrl, urlType, audioUrl) {
+    const modal = document.getElementById('fullscreenModal');
+    const streamContainer = document.getElementById('fullscreenStream');
+    const audioContainer = document.getElementById('fullscreenAudio');
+    streamContainer.innerHTML = '';
+    audioContainer.innerHTML = '';
+    try {
+      let streamElement;
+      
+      if (urlType.includes('youtube.com') || urlType.includes('youtu.be')) {
+        const ytId = rtspUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\\w-]{11})/)?.[1];
+        if (ytId) {
+          streamElement = document.createElement('iframe');
+          streamElement.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1`;
+          streamElement.frameBorder = '0';
+          streamElement.allowFullscreen = true;
+          streamElement.style.cssText = 'width: 100%; height: 80vh; border-radius: 8px;';
+        }
+      } else if (urlType.endsWith('.mp4') || urlType.endsWith('.webm') || urlType.endsWith('.ogg') || urlType.endsWith('.m3u8') || urlType.startsWith('http')) {
+        streamElement = document.createElement('video');
+        streamElement.src = rtspUrl;
+        streamElement.controls = true;
+        streamElement.autoplay = true;
+        streamElement.muted = true;
+        streamElement.style.cssText = 'width: 100%; height: 80vh; object-fit: contain; border-radius: 8px; background: #000;';
+      } else if (urlType.endsWith('.jpg') || urlType.endsWith('.jpeg') || urlType.endsWith('.png') || urlType.endsWith('.gif')) {
+        streamElement = document.createElement('img');
+        streamElement.src = rtspUrl;
+        streamElement.alt = `Camera Stream for ${cameraName}`;
+        streamElement.style.cssText = 'width: 100%; height: 80vh; object-fit: contain; border-radius: 8px;';
+      } else {
+        streamElement = document.createElement('img');
+        streamElement.src = streamUrl;
+        streamElement.alt = `Camera Stream for ${cameraName}`;
+        streamElement.style.cssText = 'width: 100%; height: 80vh; object-fit: contain; border-radius: 8px;';
+        streamElement.onerror = function() {
+          this.src = '/static/images/loginimage.jpg';
+          this.classList.add('opacity-50');
+        };
+      }
+      
+      if (streamElement) {
+        streamContainer.appendChild(streamElement);
+        // Inject audio player for fullscreen
+        if (audioUrl) {
+          const audioElement = document.createElement('audio');
+          audioElement.controls = true;
+          audioElement.autoplay = true;
+          audioElement.style.width = '220px';
+          audioElement.innerHTML = `<source src="${audioUrl}" type="audio/wav">`;
+          audioContainer.appendChild(audioElement);
+        }
+        modal.classList.add('active');
+      }
+    } catch (error) {
+      console.error('Error opening fullscreen:', error);
+    }
+  };
+
+  window.closeFullscreen = function() {
+    const modal = document.getElementById('fullscreenModal');
+    const streamContainer = document.getElementById('fullscreenStream');
+    modal.classList.remove('active');
+    streamContainer.innerHTML = '';
+  };
+
+  // Close modal on escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeFullscreen();
+    }
+  });
+
+  // Close modal when clicking outside
+  document.getElementById('fullscreenModal').addEventListener('click', function(event) {
+    if (event.target === this) {
+      closeFullscreen();
+    }
+  });
+
+  // Motion notification count functionality
+  function updateMotionNotificationCount() {
+    fetch('{{ url_for("dashboard.get_unread_motion_count") }}')
+      .then(response => response.json())
+      .then(data => {
+        const badge = document.getElementById('motionBadge');
+        const button = document.querySelector('.motion-alert-btn');
+        
+        if (data.count > 0) {
+          badge.textContent = data.count;
+          badge.classList.remove('hidden');
+          button.classList.add('animate-pulse');
+        } else {
+          badge.classList.add('hidden');
+          button.classList.remove('animate-pulse');
+        }
+      })
+      .catch(error => {
+        console.error('Error fetching motion notification count:', error);
+      });
+  }
+
+  // Update motion notification count on page load and every 10 seconds
+  updateMotionNotificationCount();
+  setInterval(updateMotionNotificationCount, 10000);
+});
+</script>
+
+<style>
+  /* Responsive welcome text colors for both themes */
+  .welcome-user-text {
+    color: #374151; /* Gray-700 for light theme */
+  }
+  .dark .welcome-user-text {
+    color: #93c5fd; /* blue-300 for dark theme */
+  }
+</style>
+
+{% endblock %}
